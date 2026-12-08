@@ -12,11 +12,37 @@ import (
 //go:embed transponders.csv
 var catalog string
 
-// Apply only to the two known reference bodies. Preserve the user-selected list label.
+// Exact body fingerprints exclude only the editable 16-character list label.
+// Known historical RC1 outputs can be upgraded without touching reception data.
+const currentRC1 = "7370942eafad30e880a98ec2ccda9193b0b8e63c60b2d9e65d52426d349d9f58"
+
+func upgradeRC1Names(a Image) (Image, error) {
+	b := a
+	for i, n := range map[int]string{10: "Tuerksat42eVH-O", 17: "Eutelsat16eHL-O", 18: "Eutelsat16eHL-O", 19: "Eutelsat10eHL-O", 22: "Eutelsat 7e HL-O", 28: "Hispasat30wHH-O", 29: "Hispasat30wVH-O"} {
+		t := b.tp(i - 1)
+		t.Name = n
+		if e := b.edit(i-1, t); e != nil {
+			return a, e
+		}
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(b.data()[52:])) != currentRC1 {
+		return a, fmt.Errorf("unexpected RC1 migration result")
+	}
+	return b, nil
+}
+
+// Apply only to known reference or prior RC1 bodies. Preserve the user-selected list label.
 func applyCatalog(a Image) (Image, error) {
 	h := fmt.Sprintf("%x", sha256.Sum256(a.data()[52:]))
-	if h != "726a4ce14b6357c693c3cf457c23b32b112b5fd22f5fa3a818e733057ddd69f7" && h != "6485aa8099089f8862034c696a97a472c6b49f6752606fb8bff85dd95270ef4f" {
-		return a, fmt.Errorf("catalog requires unmodified Germany 4C or Astra T2 reference body")
+	switch h {
+	case currentRC1:
+		return a, nil
+	case "70e87daad5c5eaaa661ccfa41bca361b8be203afda31a93b5978dfc4e3be13fe", "7fb854aba9ee14e931e6fe07c4cfcd21f380ac2a79dd88fdfd9ab49af306a948", "5f92a674dac77160a1311c16d283a018f6736f180bc2360215e31aa45933d50c":
+		return upgradeRC1Names(a)
+	case "726a4ce14b6357c693c3cf457c23b32b112b5fd22f5fa3a818e733057ddd69f7", "6485aa8099089f8862034c696a97a472c6b49f6752606fb8bff85dd95270ef4f":
+		// Known unmodified base; continue with catalog.
+	default:
+		return a, fmt.Errorf("catalog requires Germany 4C, Astra T2 or a known RC1 profile; custom edits are protected")
 	}
 	rows, e := csv.NewReader(strings.NewReader(catalog)).ReadAll()
 	if e != nil {

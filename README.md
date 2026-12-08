@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.5
+**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.6
 
 [Deutsch](README.de.md) | [Changelog](CHANGELOG.md) | [Protocol notes](PROTOCOL.md)
 
@@ -62,4 +62,4 @@ The source implements the observed file structure and serial behavior independen
 
 ## Multisatellite catalog
 
-See `transponders.csv` for the December 2026 review: 4 hardware-tested Astra slots, 18 additional database-listed or candidate slots, 7 unverified legacy slots (`-O`), and 3 empty slots. The catalog is only applied to known reference bodies and does not guarantee local reception or longevity. The published sources may lag actual changes. The suffix `-O` marks legacy parameters that could not be reliably verified, not necessarily an inactive transponder; satellite names, orbital position and actual band are retained. Apply the profile to a supported original input to generate an updated HEX locally. The device display name is limited to 16 printable ASCII characters; orbital position is part of that name, not a separate hardware field.
+See `transponders.csv` for the December 2026 review: 4 hardware-tested Astra slots, 18 additional database-listed or candidate slots, 7 unverified legacy slots (`-O`), and 3 empty slots. The catalog is only applied to known reference bodies or known previous RC1 outputs. Reapplying the current profile is a no-op; older RC1 naming variants are migrated to `-O` without changing RF parameters. Unknown custom bodies are protected. The catalog does not guarantee local reception or longevity. The published sources may lag actual changes. The suffix `-O` marks legacy parameters that could not be reliably verified, not necessarily an inactive transponder; satellite names, orbital position and actual band are retained. Apply the profile to a supported original input to generate an updated HEX locally. The device display name is limited to 16 printable ASCII characters; orbital position is part of that name, not a separate hardware field.

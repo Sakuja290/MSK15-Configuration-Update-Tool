@@ -29,6 +29,9 @@ func TestProfile(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
+		if c, err := applyCatalog(b); err != nil || c != b {
+			t.Fatal("profile must be idempotent", err)
+		}
 		if b.label() != a.label() {
 			t.Fatal("label changed")
 		}
@@ -87,6 +90,56 @@ func TestLegacyName(t *testing.T) {
 		got, e := legacyName(c.in, c.band)
 		if e != nil || got != c.want {
 			t.Fatalf("%q: %q, %v; want %q", c.in, got, e, c.want)
+		}
+	}
+}
+
+func TestKnownRC1Migration(t *testing.T) {
+	d := os.Getenv("MSK15_FIXTURE_DIR")
+	if d == "" {
+		t.Skip("optional local reference files")
+	}
+	for _, f := range []string{"GER4C_Sakuja290_RC1_TEST.hex", "GER4C_Sakuja290_RC1_OLD.hex", "GER4C_Sakuja290_RC1_Named.hex", "GER4C_SAKUJA290_RC1_O.hex"} {
+		raw, e := os.ReadFile(filepath.Join(d, f))
+		if os.IsNotExist(e) {
+			t.Log("optional fixture absent:", f)
+			continue
+		}
+		if e != nil {
+			t.Fatal(e)
+		}
+		a, e := parse(raw)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = a.setLabel("Custom test"); e != nil {
+			t.Fatal(e)
+		}
+		b, e := applyCatalog(a)
+		if e != nil {
+			t.Fatal(f, e)
+		}
+		if b.label() != a.label() {
+			t.Fatal("label changed")
+		}
+		for i := 0; i < 32; i++ {
+			if !bytes.Equal(a.block(i)[16:], b.block(i)[16:]) {
+				t.Fatal("RF parameters changed", i)
+			}
+		}
+		if c, e := applyCatalog(b); e != nil || c != b {
+			t.Fatal("not idempotent", e)
+		}
+		if _, e := parse(b.data()); e != nil {
+			t.Fatal(e)
+		}
+		v := b.tp(0)
+		v.Freq = "11245"
+		if e = b.edit(0, v); e != nil {
+			t.Fatal(e)
+		}
+		if _, e := applyCatalog(b); e == nil {
+			t.Fatal("custom RF edit accepted")
 		}
 	}
 }

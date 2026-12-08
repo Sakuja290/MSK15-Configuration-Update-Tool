@@ -1,5 +1,10 @@
 # Changelog / Änderungshistorie
 
+## 0.3.0-beta.6 — 2026-12-08
+
+- Recognize known RC1 outputs, migrate older naming variants to `-O`, and report an already current profile without error. Unknown custom bodies remain protected. / Bekannte RC1-Ausgaben erkennen, ältere Namen auf `-O` umstellen und bereits aktuelles Profil ohne Fehler melden. Individuell veränderte Listen bleiben geschützt.
+- No changes to the serial protocol or reception parameters of known RC1 lists. / Keine Änderung des seriellen Protokolls oder der Empfangsparameter bekannter RC1-Listen.
+
 ## 0.3.0-beta.5 — 2026-12-08
 
 - Beta.4 physical transfer confirmed: Windows 10 21H2, physical COM port, 288/288 ACKs, reboot, label, slot navigation and four Astra planes. / Praktischer Gerätetest der Beta.4 bestanden.

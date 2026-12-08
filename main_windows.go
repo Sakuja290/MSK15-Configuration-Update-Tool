@@ -760,7 +760,12 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 			}
 			b, e := applyCatalog(source)
 			if e != nil {
-				note("Profile rejected.", "Profil abgelehnt.", e)
+				note("Profile not applied. Open Germany 4C, Astra T2 or a known RC1 file. Custom edits are protected.", "Profil nicht angewendet. Germany 4C, Astra T2 oder eine bekannte RC1-Datei öffnen. Eigene Änderungen bleiben geschützt.", nil)
+				break
+			}
+			if b == source {
+				statusText(tr("RC1 profile is already current. No changes.", "RC1-Profil ist bereits aktuell. Keine Änderungen."))
+				alert(tr("RC1 profile is already current. No changes.", "RC1-Profil ist bereits aktuell. Keine Änderungen."))
 				break
 			}
 			var changes []string

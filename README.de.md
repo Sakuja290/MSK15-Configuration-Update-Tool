@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Native Windows-Anwendung · v0.3.0-beta.5
+**Developed by Sakuja290** · Native Windows-Anwendung · v0.3.0-beta.6
 
 [English](README.md) | [Änderungshistorie](CHANGELOG.md) | [Protokoll](PROTOCOL.md)
 
@@ -56,4 +56,4 @@ Eigenständige Implementierung des beobachteten Dateiformats und seriellen Verha
 
 ## Satellitenkatalog
 
-`transponders.csv` enthält die Prüfung vom Dezember 2026: 4 praktisch getestete Astra-Plätze, 18 weitere gelistete bzw. vorgeschlagene Plätze, 7 ungeprüfte Altpositionen (`-O`) und 3 freie Plätze. Das Profil wird nur auf bekannte Referenzdateien angewendet. `-O` kennzeichnet nicht zuverlässig bestätigte Altparameter, nicht zwingend abgeschaltete Transponder. Satellitenname, Orbitalposition und tatsächliche Empfangsebene bleiben erhalten. Das Profil erzeugt aus einer unterstützten Ausgangsdatei lokal die aktualisierte HEX. Datenbankeinträge können veraltet sein; örtlicher Empfang und langfristige Verfügbarkeit sind nicht garantiert. Die Orbitalposition ist Teil des maximal 16 ASCII-Zeichen langen Anzeigenamens, kein separat bestätigtes Gerätefeld.
+`transponders.csv` enthält die Prüfung vom Dezember 2026: 4 praktisch getestete Astra-Plätze, 18 weitere gelistete bzw. vorgeschlagene Plätze, 7 ungeprüfte Altpositionen (`-O`) und 3 freie Plätze. Das Profil akzeptiert bekannte Referenzdateien und frühere bekannte RC1-Ausgaben. Erneutes Anwenden ist ohne Änderungen möglich; frühere RC1-Namensvarianten werden ohne Änderung der Empfangsparameter auf `-O` umgestellt. Unbekannte individuelle Änderungen bleiben geschützt. `-O` kennzeichnet nicht zuverlässig bestätigte Altparameter, nicht zwingend abgeschaltete Transponder. Satellitenname, Orbitalposition und tatsächliche Empfangsebene bleiben erhalten. Das Profil erzeugt aus einer unterstützten Ausgangsdatei lokal die aktualisierte HEX. Datenbankeinträge können veraltet sein; örtlicher Empfang und langfristige Verfügbarkeit sind nicht garantiert. Die Orbitalposition ist Teil des maximal 16 ASCII-Zeichen langen Anzeigenamens, kein separat bestätigtes Gerätefeld.
