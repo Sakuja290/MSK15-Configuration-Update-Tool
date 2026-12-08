@@ -1,5 +1,8 @@
 # MSK 15 Desktop – Linux & macOS / Version 1.2.0
 
+> [!WARNING]
+> **Use at your own risk / Nutzung auf eigene Gefahr.** No warranty or liability to the extent permitted by law; mandatory statutory liability remains unaffected. / Keine Garantie, Gewährleistung oder Haftung, soweit gesetzlich zulässig; zwingende gesetzliche Haftung bleibt unberührt. See / Siehe [Disclaimer](../DISCLAIMER.md).
+
 ## Deutsch
 
 ### Installation
