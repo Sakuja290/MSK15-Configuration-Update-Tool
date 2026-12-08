@@ -33,6 +33,9 @@ func upgradeRC1Names(a Image) (Image, error) {
 
 // Apply only to known reference or prior RC1 bodies. Preserve the user-selected list label.
 func applyCatalog(a Image) (Image, error) {
+	if a.isDraft() {
+		return applyDraftCatalog(a)
+	}
 	h := fmt.Sprintf("%x", sha256.Sum256(a.data()[52:]))
 	switch h {
 	case currentRC1:

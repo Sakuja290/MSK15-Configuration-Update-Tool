@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const version = "0.3.0-beta.6"
+const version = "0.3.0-beta.7"
 const defaultLabel = "GER4C+ SAKUJA290"
 
 type Image [288]string
@@ -205,6 +205,9 @@ func checkReply(tx, rx []byte) bool {
 	return len(tx) == 26 && len(rx) == 26 && rx[0] == 6 && bytes.Equal(rx[2:23], tx[2:23])
 }
 func transfer(a Image, port io.ReadWriter, progress func(int)) error {
+	if a.isDraft() {
+		return fmt.Errorf("draft cannot be programmed; use a compatible hardware HEX")
+	}
 	if _, e := parse(a.data()); e != nil {
 		return e
 	}

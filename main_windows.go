@@ -94,6 +94,7 @@ const (
 	idClone    = 122
 	idClear    = 123
 	idReset    = 124
+	idNewDraft = 125
 )
 
 var mainH, instance uintptr
@@ -182,7 +183,7 @@ func btn(id int, en, de string, x, y, ww int) {
 	} // default-button border
 	h := control("BUTTON", tr(en, de), x, y, ww, 30, style, id)
 	switch id {
-	case idOpen, idSave, idProfile, idApply, idSend:
+	case idOpen, idSave, idProfile, idApply, idSend, idNewDraft:
 		if boldFont != 0 {
 			msg(h, 0x30, boldFont, 1)
 		}
@@ -265,10 +266,16 @@ func updateSlotPreview() {
 	a := source
 	err := a.edit(active, v)
 	state := tr("Valid configuration (not an RF test)", "Gültige Konfiguration (kein Empfangstest)")
+	if source.isDraft() {
+		state = tr("Draft - programming disabled", "Entwurf - Programmierung gesperrt")
+	}
 	if err != nil {
 		state = tr("INVALID: check name, frequency/band, SR and FEC", "UNGÜLTIG: Name, Frequenz/Ebene, SR und FEC prüfen")
 	} else if v != t {
 		state = tr("Valid • pending edit", "Gültig • Änderung noch nicht übernommen")
+	}
+	if source.isDraft() && err == nil {
+		state = tr("Draft - programming disabled", "Entwurf - Programmierung gesperrt")
 	}
 	ifText := "--"
 	if err == nil {
@@ -394,12 +401,13 @@ func refreshControls() {
 		enabled(controls[idClear], !t.Locked)
 		enabled(controls[idReset], !t.Locked)
 	}
-	for _, id := range []int{idOpen, idLang, idRefresh, idPort, idTest, idLogs, idInfo, idReleases} {
+	for _, id := range []int{idOpen, idLang, idRefresh, idPort, idTest, idLogs, idInfo, idReleases, idNewDraft} {
 		enabled(controls[id], !busy)
 	}
 	for _, id := range []int{idSave, idList, idPreset1, idLabel, idSend, idProfile} {
 		enabled(controls[id], loaded && !busy)
 	}
+	enabled(controls[idSend], loaded && !busy && !source.isDraft())
 	for _, id := range []int{idName, idFreq, idBand, idRate, idFec, idApply} {
 		enabled(controls[id], loaded && !busy && active >= 0 && !source.tp(active).Locked)
 	}
@@ -425,10 +433,20 @@ func fileDialog(save bool, def string) string {
 	buf := make([]uint16, 32768)
 	copy(buf, syscall.StringToUTF16(def))
 	filter := []uint16{}
-	for _, s := range []string{"MSK 15 HEX (*.hex)", "*.hex", tr("All files (*.*)", "Alle Dateien (*.*)"), "*.*", ""} {
+	ext := "hex"
+	filters := []string{tr("MSK 15 files (*.hex;*.msk15draft)", "MSK 15 Dateien (*.hex;*.msk15draft)"), "*.hex;*.msk15draft", tr("All files (*.*)", "Alle Dateien (*.*)"), "*.*", ""}
+	if save {
+		if source.isDraft() {
+			ext = "msk15draft"
+			filters = []string{"MSK 15 Draft (*.msk15draft)", "*.msk15draft", ""}
+		} else {
+			filters = []string{"MSK 15 HEX (*.hex)", "*.hex", ""}
+		}
+	}
+	for _, s := range filters {
 		filter = append(filter, syscall.StringToUTF16(s)...)
 	}
-	f := ofn{Owner: mainH, Filter: uintptr(unsafe.Pointer(&filter[0])), FilterIndex: 1, File: uintptr(unsafe.Pointer(&buf[0])), MaxFile: uint32(len(buf)), DefaultExt: w("hex"), Flags: 0x80000 | 0x8 | 0x4}
+	f := ofn{Owner: mainH, Filter: uintptr(unsafe.Pointer(&filter[0])), FilterIndex: 1, File: uintptr(unsafe.Pointer(&buf[0])), MaxFile: uint32(len(buf)), DefaultExt: w(ext), Flags: 0x80000 | 0x8 | 0x4}
 	f.Size = uint32(unsafe.Sizeof(f))
 	proc := "GetOpenFileNameW"
 	if save {
@@ -458,7 +476,7 @@ func loadFile() {
 		note("Open failed.", "Öffnen fehlgeschlagen.", e)
 		return
 	}
-	a, e := parse(b)
+	a, e := parseDocument(b)
 	if e != nil {
 		note("Invalid MSK 15 file.", "Ungültige MSK-15-Datei.", e)
 		return
@@ -473,14 +491,22 @@ func loadFile() {
 	showSlot(0)
 	updatePreview()
 	refreshControls()
-	statusText(tr("Loaded: ", "Geladen: ") + filepath.Base(p) + tr(" | 288/288 checksums OK", " | 288/288 Prüfsummen OK"))
+	if a.isDraft() {
+		statusText(tr("Draft loaded - editing only; programming disabled.", "Entwurf geladen - nur Bearbeitung; Programmierung gesperrt."))
+	} else {
+		statusText(tr("Loaded: ", "Geladen: ") + filepath.Base(p) + tr(" | 288/288 checksums OK", " | 288/288 Prüfsummen OK"))
+	}
 }
 func saveFile() {
 	if e := applyAll(); e != nil {
 		note("Invalid edits.", "Ungültige Änderungen.", e)
 		return
 	}
-	p := fileDialog(true, "MSK15_custom.hex")
+	def := "MSK15_custom.hex"
+	if source.isDraft() {
+		def = "MSK15_custom.msk15draft"
+	}
+	p := fileDialog(true, def)
 	if p == "" {
 		return
 	}
@@ -488,7 +514,16 @@ func saveFile() {
 		alert(tr("Choose a new file to protect the original.", "Zum Schutz des Originals eine neue Datei wählen."))
 		return
 	}
-	if e := os.WriteFile(p, source.data(), 0644); e != nil {
+	if source.isDraft() && !strings.EqualFold(filepath.Ext(p), ".msk15draft") {
+		alert(tr("Save drafts with .msk15draft extension.", "Entwürfe mit Endung .msk15draft speichern."))
+		return
+	}
+	data, e := source.documentData()
+	if e != nil {
+		note("Save failed.", "Speichern fehlgeschlagen.", e)
+		return
+	}
+	if e := os.WriteFile(p, data, 0644); e != nil {
 		note("Save failed.", "Speichern fehlgeschlagen.", e)
 		return
 	}
@@ -496,6 +531,10 @@ func saveFile() {
 	statusText(tr("Saved: ", "Gespeichert: ") + p)
 }
 func startTransfer() {
+	if source.isDraft() {
+		alert(tr("A compatible hardware HEX is required.", "Eine kompatible Geräte-HEX ist erforderlich."))
+		return
+	}
 	if busy {
 		return
 	}
@@ -603,12 +642,13 @@ func createUI() {
 	btn(idLang, "Deutsch / German", "English / Englisch", 800, 42, 154)
 	btn(idOpen, "Open HEX…", "HEX öffnen…", 16, 42, 135)
 	btn(idSave, "Save HEX…", "HEX speichern…", 160, 42, 135)
-	btn(idProfile, "Apply RC1 profile…", "RC1-Profil anwenden…", 305, 42, 210)
-	btn(idReleases, "GitHub releases", "GitHub-Releases", 525, 42, 160)
+	btn(idProfile, "Apply Custom Profile by Sakuja290…", "Custom Profil by Sakuja290 anwenden…", 305, 42, 365)
+	btn(idReleases, "GitHub releases", "GitHub-Releases", 680, 42, 110)
+	btn(idNewDraft, "New blank list", "Neue Blanko-Liste", 505, 110, 165)
 	label("List label (1–16 ASCII characters)", "Listenname (1–16 ASCII-Zeichen)", 16, 86, 320, 22)
 	edit(idLabel, 16, 112, 290)
 	msg(controls[idLabel], 0xC5, 16, 0)
-	btn(idPreset1, defaultLabel, defaultLabel, 320, 110, 240)
+	btn(idPreset1, defaultLabel, defaultLabel, 320, 110, 175)
 	preview = control("STATIC", "", 686, 83, 268, 88, 0x1000, 0)
 	charCount = control("STATIC", "", 320, 140, 250, 20, 0, 0)
 	updatePreview()
@@ -650,7 +690,7 @@ func createUI() {
 	msg(bar, 0x406, 0, 288)
 	portPreview = control("STATIC", "", 574, 610, 380, 30, 0, 0)
 	status = control("STATIC", "", 16, 648, 938, 50, 0, 0)
-	statusText(tr("Open an original or tested MSK 15 HEX file.", "Originale oder getestete MSK-15-HEX-Datei öffnen."))
+	statusText(tr("Open a compatible HEX or create a blank draft.", "Kompatible HEX öffnen oder Blanko-Entwurf erstellen."))
 	refreshPorts()
 	updatePortPreview()
 	refreshControls()
@@ -683,6 +723,22 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 		switch id {
 		case idOpen:
 			loadFile()
+		case idNewDraft:
+			if loaded && !confirm(tr("Replace current unsaved edits?", "Aktuelle ungespeicherte Änderungen verwerfen?")) {
+				break
+			}
+			source = newDraft()
+			sourcePath = ""
+			originalRaw = nil
+			loaded = true
+			active = 0
+			set(controls[idLabel], source.label())
+			drawList()
+			showSlot(0)
+			updatePreview()
+			refreshControls()
+			msg(bar, 0x402, 0, 0)
+			statusText(tr("Blank draft - editing only; programming disabled.", "Blanko-Entwurf - nur Bearbeitung; Programmierung gesperrt."))
 		case idSave:
 			saveFile()
 		case idLang:
@@ -760,12 +816,12 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 			}
 			b, e := applyCatalog(source)
 			if e != nil {
-				note("Profile not applied. Open Germany 4C, Astra T2 or a known RC1 file. Custom edits are protected.", "Profil nicht angewendet. Germany 4C, Astra T2 oder eine bekannte RC1-Datei öffnen. Eigene Änderungen bleiben geschützt.", nil)
+				note("Profile not applied. Open Germany 4C, Astra T2 or a known profile file. Custom edits are protected.", "Profil nicht angewendet. Germany 4C, Astra T2 oder eine bekannte Profildatei öffnen. Eigene Änderungen bleiben geschützt.", nil)
 				break
 			}
 			if b == source {
-				statusText(tr("RC1 profile is already current. No changes.", "RC1-Profil ist bereits aktuell. Keine Änderungen."))
-				alert(tr("RC1 profile is already current. No changes.", "RC1-Profil ist bereits aktuell. Keine Änderungen."))
+				statusText(tr("Custom profile is already current. No changes.", "Custom-Profil ist bereits aktuell. Keine Änderungen."))
+				alert(tr("Custom profile is already current. No changes.", "Custom-Profil ist bereits aktuell. Keine Änderungen."))
 				break
 			}
 			var changes []string
@@ -775,13 +831,17 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 					changes = append(changes, fmt.Sprintf("%02d: %s %s → %s %s (%s)", i+1, old.Freq, old.Band, new.Freq, new.Band, new.Name))
 				}
 			}
-			if !confirm(tr("Apply experimental profile? No device write.\r\n", "Experimentelles Profil übernehmen? Keine Geräteübertragung.\r\n") + strings.Join(changes, "\r\n")) {
+			if !confirm(tr("Apply custom profile? Changed slots will be replaced; no device write.\r\n", "Custom-Profil übernehmen? Geänderte Plätze werden ersetzt; keine Geräteübertragung.\r\n") + strings.Join(changes, "\r\n")) {
 				break
 			}
 			source = b
 			drawList()
 			showSlot(active)
-			statusText(tr("Profile applied. Save as a new HEX; hardware test required.", "Profil übernommen. Als neue HEX speichern; Hardwaretest erforderlich."))
+			if source.isDraft() {
+				statusText(tr("Profile applied to draft. Save draft; programming disabled.", "Profil im Entwurf übernommen. Entwurf speichern; Programmierung gesperrt."))
+			} else {
+				statusText(tr("Profile applied. Save as a new HEX; hardware test required.", "Profil übernommen. Als neue HEX speichern; Hardwaretest erforderlich."))
+			}
 		case idTest:
 			testPort()
 		case idInfo:

@@ -1,5 +1,11 @@
 # Changelog / Änderungshistorie
 
+## 0.3.0-beta.7 — 2026-12-08
+
+- Custom Profile by Sakuja290 naming, blank list and independent `.msk15draft` import/export, guarded against serial programming. / Neuer Profilname, Blanko-Liste und eigenes Entwurfsformat, gegen Geräteprogrammierung gesperrt.
+- Illustrated DE/EN quick starts, cable wiring, beta.6 Windows test results. / Bebilderte DE/EN-Kurzanleitungen, Kabelbelegung, Windows-Test der Beta.6.
+- Existing hardware HEX and serial protocol unchanged. / Geräte-HEX und serielles Protokoll unverändert.
+
 ## 0.3.0-beta.6 — 2026-12-08
 
 - Recognize known RC1 outputs, migrate older naming variants to `-O`, and report an already current profile without error. Unknown custom bodies remain protected. / Bekannte RC1-Ausgaben erkennen, ältere Namen auf `-O` umstellen und bereits aktuelles Profil ohne Fehler melden. Individuell veränderte Listen bleiben geschützt.
