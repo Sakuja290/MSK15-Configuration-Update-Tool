@@ -1,5 +1,10 @@
 # Changelog / Änderungshistorie
 
+## 0.3.0-beta.4 — 2026-12-08
+
+- Keep `GER 4C+Sakuja290` as the sole list-label preset; custom text and live preview remain available. / Nur `GER 4C+Sakuja290` als Standardvorlage; freie Texteingabe und Live-Vorschau bleiben erhalten.
+- No changes to transponder data or serial protocol. / Keine Änderungen an Transponderdaten oder seriellem Protokoll.
+
 ## 0.3.0-beta.3 — 2026-12-08
 
 - Live selected-slot preview with validity, RF/IF frequency, band, SR and FEC; green LCD-style configuration preview; no simulated reception readings. / Live-Platzvorschau mit Gültigkeit, HF/ZF, Ebene, SR und FEC; LCD-artige Konfigurationsvorschau ohne erfundene Messwerte.

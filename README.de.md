@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Native Windows-Anwendung · v0.3.0-beta.3
+**Developed by Sakuja290** · Native Windows-Anwendung · v0.3.0-beta.4
 
 [English](README.md) | [Änderungshistorie](CHANGELOG.md) | [Protokoll](PROTOCOL.md)
 
@@ -11,7 +11,7 @@ Inoffizielles, eigenständiges Konfigurationsprogramm für das Kathrein MSK 15. 
 - Native Windows-EXE (Go + Win32), ohne Browser, .NET-Laufzeit, Python oder SatMeter.exe.
 - Deutsch/Englisch direkt umschaltbar, ohne Neustart.
 - HEX-Import und -Export im proprietären Format (288 Datensätze), Prüfung der Adressen und sämtlicher Prüfsummen.
-- Frei editierbarer Listenname mit 1–16 ASCII-Zeichen, Startbildschirm-Vorschau, Vorlagen `GER 4C+Sakuja290` und `GER4C+HERMANN`.
+- Frei editierbarer Listenname mit 1–16 ASCII-Zeichen, Startbildschirm-Vorschau, einzige Standardvorlage `GER 4C+Sakuja290`.
 - Anzeige aller 32 Speicherplätze, Bearbeitung belegter und eindeutig dekodierbarer Einträge (Name, Frequenz, Empfangsebene, Symbolrate, FEC). Unbekannte Bytes bleiben erhalten; nicht dekodierbare belegte Plätze bleiben gesperrt. Freie Plätze können experimentell aus einem ausdrücklich ausgewählten bekannten Datensatz angelegt werden; belegte unterstützte Plätze lassen sich leeren. Live-Konfigurationsvorschau, Prüfung, Entwurf zurücksetzen und Profil-Differenzvorschau sind verfügbar.
 - Automatische COM-Port-Erkennung (COM1–COM256), direkte Programmierung über das passende Datenkabel mit 57600 Baud / 8N1. Fortschritt anhand bestätigter Datensätze; Abbruch bei fehlender oder fehlerhafter Antwort.
 - Automatische lokale Sicherheitskopien von Eingabe- und Ausgabedatei vor jeder Übertragung im Benutzer-Konfigurationsordner (`Sakuja290/MSK15/Backups`). Kein Auslesen des Gerätespeichers.

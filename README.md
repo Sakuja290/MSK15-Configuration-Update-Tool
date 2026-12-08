@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.3
+**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.4
 
 [Deutsch](README.de.md) | [Changelog](CHANGELOG.md) | [Protocol notes](PROTOCOL.md)
 
@@ -11,7 +11,7 @@ Independent, unofficial configuration utility for the legacy Kathrein MSK 15 DVB
 - Native Windows executable (Go + Win32); no browser, .NET runtime, Python, or legacy SatMeter.exe required.
 - Switch the UI between German and English without restarting.
 - Open and save the proprietary 288-record MSK 15 HEX format; validate address sequence and every checksum.
-- Edit the 16-character ASCII list label, preview the startup screen, or select `GER 4C+Sakuja290` / `GER4C+HERMANN`.
+- Edit the 16-character ASCII list label, preview the startup screen, or select the sole preset `GER 4C+Sakuja290`.
 - View all 32 slots; edit existing, understood transponders (display name, frequency, polarization/band, supported symbol rate and FEC). Preserve unknown bytes. Unknown occupied slots are read-only. Empty slots may be initialized from an explicitly selected supported template; clearing or cloning is experimental. Live configuration preview, validation, draft reset and profile-difference preview are available.
 - Detect COM1–COM256, program through the original programming cable at 57600 baud, 8N1; show acknowledged record count; stop on invalid or incomplete response.
 - Automatically save local copies of the input and outgoing HEX before serial transfer, under the Windows user configuration directory (`Sakuja290/MSK15/Backups`). This is **not** a device readback.

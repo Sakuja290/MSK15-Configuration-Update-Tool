@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const version = "0.3.0-beta.3"
+const version = "0.3.0-beta.4"
 
 type Image [288]string
 

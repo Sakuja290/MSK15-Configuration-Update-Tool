@@ -22,7 +22,7 @@ func synthetic() Image {
 }
 func TestLabel(t *testing.T) {
 	a := synthetic()
-	for _, s := range []string{"GER 4C+Sakuja290", "GER4C+HERMANN"} {
+	for _, s := range []string{"GER 4C+Sakuja290", "Custom list"} {
 		b := a
 		if e := b.setLabel(s); e != nil {
 			t.Fatal(e)

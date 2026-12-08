@@ -75,7 +75,6 @@ const (
 	idSave     = 102
 	idList     = 103
 	idPreset1  = 104
-	idPreset2  = 105
 	idApply    = 106
 	idRefresh  = 107
 	idSend     = 108
@@ -347,7 +346,7 @@ func refreshControls() {
 	for _, id := range []int{idOpen, idLang, idRefresh, idPort, idTest, idLogs, idInfo, idReleases} {
 		enabled(controls[id], !busy)
 	}
-	for _, id := range []int{idSave, idList, idPreset1, idPreset2, idLabel, idSend, idProfile} {
+	for _, id := range []int{idSave, idList, idPreset1, idLabel, idSend, idProfile} {
 		enabled(controls[id], loaded && !busy)
 	}
 	for _, id := range []int{idName, idFreq, idBand, idRate, idFec, idApply} {
@@ -557,7 +556,6 @@ func createUI() {
 	edit(idLabel, 16, 112, 290)
 	msg(controls[idLabel], 0xC5, 16, 0)
 	btn(idPreset1, "GER 4C+Sakuja290", "GER 4C+Sakuja290", 320, 110, 165)
-	btn(idPreset2, "GER4C+HERMANN", "GER4C+HERMANN", 493, 110, 165)
 	preview = control("STATIC", "", 686, 83, 268, 88, 0x1000, 0)
 	charCount = control("STATIC", "", 320, 140, 250, 20, 0, 0)
 	updatePreview()
@@ -671,9 +669,6 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 			}
 		case idPreset1:
 			set(controls[idLabel], "GER 4C+Sakuja290")
-			updatePreview()
-		case idPreset2:
-			set(controls[idLabel], "GER4C+HERMANN")
 			updatePreview()
 		case idApply:
 			if e := applySlot(); e != nil {
