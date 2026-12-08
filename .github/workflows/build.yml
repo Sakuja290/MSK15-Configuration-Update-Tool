@@ -35,7 +35,7 @@ jobs:
           path: dist/*.exe
   publish-release:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v1.0.0:')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v1.0.1:')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -51,10 +51,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          grep -Fx 'const version = "1.0.0"' core.go
+          grep -Fx 'const version = "1.0.1"' core.go
           test -s release/MSK15-amd64.exe
           test -s release/MSK15-386.exe
           cp README.md README.de.md CABLE.md CHANGELOG.md PROTOCOL.md LICENSE release/
           cp docs/MSK15_Quickstart_DE.docx docs/MSK15_Quickstart_EN.docx release/
           (cd release && sha256sum MSK15-amd64.exe MSK15-386.exe MSK15_Quickstart_DE.docx MSK15_Quickstart_EN.docx > SHA256SUMS.txt)
-          gh release create v1.0.0 --target "$GITHUB_SHA" --latest --title 'MSK 15 Configuration & Update Tool v1.0.0' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md release/MSK15_Quickstart_DE.docx release/MSK15_Quickstart_EN.docx
+          gh release create v1.0.1 --target "$GITHUB_SHA" --latest --title 'MSK 15 Configuration & Update Tool v1.0.1' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md release/MSK15_Quickstart_DE.docx release/MSK15_Quickstart_EN.docx

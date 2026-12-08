@@ -610,12 +610,19 @@ func saveFile() {
 		return
 	}
 	if draftMode {
+		answer := u("MessageBoxW", mainH, w(tr("Save as programmable HEX?\r\n\r\nYes: select a compatible HEX basis and export HEX.\r\nNo: save editable draft (.msk15draft).\r\nCancel: keep editing.", "Als programmierbare HEX speichern?\r\n\r\nJa: kompatible HEX-Basis wählen und HEX speichern.\r\nNein: bearbeitbaren Entwurf (.msk15draft) speichern.\r\nAbbrechen: weiter bearbeiten.")), w("MSK 15 Configuration & Update Tool"), 0x123)
+		if answer == 6 {
+			chooseBasis()
+			if !draftMode { saveFile() }
+			return
+		}
+		if answer != 7 { return }
 		p := fileDialog(true, "MSK15_custom.msk15draft", "draft")
 		if p == "" {
 			return
 		}
-		if !strings.EqualFold(filepath.Ext(p), ".msk15draft") {
-			alert(tr("Use .msk15draft for drafts, not .hex.", "Für Entwürfe .msk15draft statt .hex verwenden."))
+		if !validSavePath(p, ".msk15draft") {
+			alert(tr("Use a single .msk15draft extension, without .hex.", "Nur die Endung .msk15draft verwenden, ohne .hex."))
 			return
 		}
 		raw, e := draft.data()
@@ -632,6 +639,10 @@ func saveFile() {
 	}
 	p := fileDialog(true, "MSK15_custom.hex", "hex")
 	if p == "" {
+		return
+	}
+	if !validSavePath(p, ".hex") {
+		alert(tr("Use a single .hex extension.", "Nur die Endung .hex verwenden."))
 		return
 	}
 	if strings.EqualFold(p, sourcePath) {

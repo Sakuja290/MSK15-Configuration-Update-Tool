@@ -1,5 +1,10 @@
 # Changelog / Änderungshistorie
 
+## 1.0.1 — 2026-12-08
+
+- Explicit choice between programmable HEX export via a recognized basis and editable draft saving; reject compound extensions. / Klare Auswahl zwischen programmierbarer HEX mit bekannter Basis und Entwurf; doppelte Dateiendungen abweisen.
+- No changes to the serial protocol, RF catalog or device data. / Keine Änderungen an seriellem Protokoll, Satellitenkatalog oder Gerätedaten.
+
 ## 1.0.0 — 2026-12-08
 
 - First regular public release of the native Windows tool. Integrated blank editor, Custom Profile by Sakuja290, guarded HEX-basis merge, bilingual illustrated documentation and release checksums. / Erste reguläre öffentliche Version mit integrierter Blankoliste, Custom Profil by Sakuja290, geschützter HEX-Basis-Übernahme, zweisprachiger bebilderter Anleitung und Prüfsummen.
