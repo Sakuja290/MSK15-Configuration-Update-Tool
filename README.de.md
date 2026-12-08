@@ -6,6 +6,9 @@
 
 Inoffizielles, eigenständiges Konfigurationsprogramm für das Kathrein MSK 15. Es aktualisiert **Transponderlisten**, nicht die Gerätefirmware. Keine Verbindung zum Hersteller Kathrein.
 
+> [!WARNING]
+> **Nutzung auf eigene Gefahr.** Die Software wird kostenlos und ohne Garantie oder Gewährleistung bereitgestellt, soweit gesetzlich zulässig. Die Nutzung, insbesondere die Programmierung des Messgeräts und der Nachbau oder Umbau von Programmierkabeln, erfolgt auf eigene Gefahr. Sakuja290 und die Mitwirkenden haften nicht für unmittelbare oder mittelbare Schäden, insbesondere Geräteschäden, Datenverlust, Fehlkonfigurationen, Empfangsausfälle oder Folgeschäden, soweit ein Haftungsausschluss gesetzlich zulässig ist. Unberührt bleiben insbesondere die Haftung für Vorsatz und grobe Fahrlässigkeit, für schuldhaft verursachte Schäden an Leben, Körper oder Gesundheit sowie sonstige zwingende gesetzliche Haftung. Vor der Programmierung sind die Kompatibilität der Hardware und des Kabels, die Konfiguration und eine geeignete Wiederherstellungsmöglichkeit eigenverantwortlich zu prüfen. Eine erfolgreiche Wiederherstellung oder fehlerfreie Funktion wird nicht garantiert. Siehe [Haftungshinweis](DISCLAIMER.md).
+
 ## Ohne HEX-Datei starten
 
 1. **Blankoliste** öffnet 32 freie Plätze direkt in der App.
