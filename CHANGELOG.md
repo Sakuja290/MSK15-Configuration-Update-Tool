@@ -1,5 +1,10 @@
 # Changelog / Änderungshistorie
 
+## 1.0.0 — 2026-12-08
+
+- First regular public release of the native Windows tool. Integrated blank editor, Custom Profile by Sakuja290, guarded HEX-basis merge, bilingual illustrated documentation and release checksums. / Erste reguläre öffentliche Version mit integrierter Blankoliste, Custom Profil by Sakuja290, geschützter HEX-Basis-Übernahme, zweisprachiger bebilderter Anleitung und Prüfsummen.
+- Serial protocol and RF catalog unchanged from beta.8. The physical transfer was verified in beta.4 and beta.6; the newer draft workflow still needs practical Windows acceptance testing. / Serielles Protokoll und Satellitenkatalog unverändert gegenüber Beta.8. Physische Übertragung mit Beta.4 und Beta.6 erprobt, neuer Entwurfsablauf noch praktisch abzunehmen.
+
 ## 0.3.0-beta.8 — 2026-12-08
 
 - Merge an independent draft into a known hardware HEX basis; preserve undocumented bytes. / Unabhängigen Entwurf mit bekannter Geräte-HEX verbinden, unbekannte Bytes erhalten.

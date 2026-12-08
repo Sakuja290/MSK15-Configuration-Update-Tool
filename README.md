@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.8
+**Developed by Sakuja290** · Windows native utility · v1.0.0
 
 [Deutsch](README.de.md) | [Changelog](CHANGELOG.md) | [Protocol notes](PROTOCOL.md)
 
@@ -30,6 +30,10 @@ Drafts are not device HEX files. Programming stays disabled until a compatible b
 
 - Resizable/maximizable window (maximize button or F11 to toggle maximize/restore), bold primary actions, Unicode LCD-style preview.
 
+## Illustrated quickstart
+
+[English (DOCX)](docs/MSK15_Quickstart_EN.docx) · [Deutsch (DOCX)](docs/MSK15_Quickstart_DE.docx). Screenshots show beta.6; the profile button is now called **Apply Custom Profile by Sakuja290…**.
+
 ## Cable and connection
 
 See [RS-232 cable documentation](CABLE.md) for standard PC pin numbering and the limits of the verified MSK 15 wiring.
@@ -47,7 +51,7 @@ See [RS-232 cable documentation](CABLE.md) for standard PC pin numbering and the
 
 - The original Germany 3 V, Germany 4C, and hardware-tested Germany 5A T2 HEX files were used locally for byte-exact round-trip tests. They are **not distributed** with this repository.
 - Automated tests cover checksums, address validation, label changes, and simulated serial acknowledgements, including negative ACK, mismatched echo, short reply and short write.
-- On 2026-12-08, beta.4 was tested on Windows 10 21H2 using a physical COM port: 288/288 records acknowledged, normal device restart, custom label, all slots navigable, and reception on all four Astra 19.2°E planes. Beta.6 was tested on Windows 10 21H2 with profile application and 288/288 acknowledged records. The new beta.8 draft UI still needs practical testing. **Public prerelease, not a stable release.**
+- On 2026-12-08, beta.4 was tested on Windows 10 21H2 using a physical COM port: 288/288 records acknowledged, normal device restart, custom label, all slots navigable, and reception on all four Astra 19.2°E planes. Beta.6 was tested on Windows 10 21H2 with profile application and 288/288 acknowledged records. Version 1.0.0 is the first regular public release. The draft workflow is covered by automated tests; its Windows UI and device transfer after merging still require practical acceptance testing.
 - No firmware update, DVB-S2 support, device memory readback, online transponder service, or arbitrary symbol-rate encoding. UI commands and application messages are bilingual; some Windows/driver diagnostics may appear in the system language.
 - There is no digital code-signing certificate. Windows SmartScreen may warn about the unsigned executable.
 

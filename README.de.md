@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Native Windows-Anwendung · v0.3.0-beta.8
+**Developed by Sakuja290** · Native Windows-Anwendung · v1.0.0
 
 [English](README.md) | [Änderungshistorie](CHANGELOG.md) | [Protokoll](PROTOCOL.md)
 
@@ -30,6 +30,10 @@ Der Entwurf ist keine Geräte-HEX. Ohne kompatible Basis bleibt der Programmierb
 
 - Skalierbares, maximierbares Fenster (Maximieren oder F11 für Maximieren/Wiederherstellen), fett hervorgehobene Hauptaktionen und Unicode-LCD-Vorschau.
 
+## Bebilderte Kurzanleitung
+
+[Deutsch (DOCX)](docs/MSK15_Quickstart_DE.docx) · [English (DOCX)](docs/MSK15_Quickstart_EN.docx). Die Bilder zeigen Beta.6; der Profilbutton heißt jetzt **Custom Profil by Sakuja290 anwenden…**.
+
 ## Kabel und Anschluss
 
 Siehe [RS-232-Kabeldokumentation](CABLE.md) für die Standard-PC-Pinbelegung und den Stand der verifizierten Gerätebelegung.
@@ -47,7 +51,7 @@ Siehe [RS-232-Kabeldokumentation](CABLE.md) für die Standard-PC-Pinbelegung und
 
 - Germany 3 V, Germany 4C und die am Gerät empfangsseitig erprobte Germany 5A T2 wurden lokal bytegenau importiert und exportiert. Diese Dateien sind **nicht Teil des Repositorys**.
 - Automatisierte Tests prüfen Prüfsummen, Adressen, Versionsänderungen und simulierte COM-Bestätigungen einschließlich Fehlerfällen.
-- Beta.4 wurde am 08.12.2026 unter Windows 10 21H2 an einem physischen COM-Port praktisch getestet: 288/288 Datensätze bestätigt, regulärer Gerätestart, individueller Listenname, alle Speicherplätze durchschaltbar und Empfang auf allen vier Astra-19,2°-Ebenen. Beta.6 wurde unter Windows 10 21H2 mit Profilanwendung und 288/288 bestätigten Datensätzen getestet. Der neue Entwurfsmodus der Beta.8 benötigt noch einen praktischen UI-Test. **Öffentliche Vorabversion, kein Stable Release.**
+- Beta.4 wurde am 08.12.2026 unter Windows 10 21H2 an einem physischen COM-Port praktisch getestet: 288/288 Datensätze bestätigt, regulärer Gerätestart, individueller Listenname, alle Speicherplätze durchschaltbar und Empfang auf allen vier Astra-19,2°-Ebenen. Beta.6 wurde unter Windows 10 21H2 mit Profilanwendung und 288/288 bestätigten Datensätzen getestet. Version 1.0.0 ist die erste reguläre öffentliche Veröffentlichung. Der Entwurfsmodus ist automatisiert getestet; seine Windows-Oberfläche und die Geräteübertragung nach der Zusammenführung stehen noch zur praktischen Abnahme aus.
 - Keine Firmwareaktualisierung, kein DVB-S2, kein Gerätespeicher-Auslesen, kein Online-Transponderdienst und keine beliebige Symbolratenkodierung. Einige Betriebssystem- oder Treiberdiagnosen können in der Systemsprache erscheinen.
 - EXE nicht digital signiert; Windows SmartScreen kann eine Warnung ausgeben.
 
