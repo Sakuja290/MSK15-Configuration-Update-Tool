@@ -1,5 +1,7 @@
 # Version 1.2.0 — Cross-platform desktop edition
 
+> **Use at your own risk / Nutzung auf eigene Gefahr.** No warranty or liability to the extent permitted by law; mandatory statutory liability remains unaffected. / Keine Garantie, Gewährleistung oder Haftung, soweit gesetzlich zulässig; zwingende gesetzliche Haftung bleibt unberührt. [Full disclaimer / Vollständiger Haftungshinweis](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/blob/main/DISCLAIMER.md).
+
 ## English
 - Windows x86/x64, Linux x64/ARM64, macOS Intel/Apple Silicon.
 - Linux and macOS use a Tk desktop frontend and the existing Go HEX engine, without a browser or external manufacturer HEX.
