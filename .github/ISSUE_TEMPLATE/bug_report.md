@@ -4,9 +4,9 @@ about: Report reproducible application or meter communication problems
 ---
 ## Environment / Umgebung
 - Application version / Programmversion:
-- Windows version and architecture / Windows-Version und Architektur:
+- OS, version and architecture / Betriebssystem, Version und Architektur:
 - Meter firmware / Gerätefirmware:
-- COM port and adapter / COM-Port und Adapter:
+- Serial port, cable and adapter / Serielle Schnittstelle, Kabel und Adapter:
 
 ## Reproduction / Reproduktion
 ## Expected and actual behavior / Erwartet und tatsächlich
