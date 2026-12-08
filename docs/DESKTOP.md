@@ -40,3 +40,9 @@ python3 app.py
 ```
 
 Linux GUI smoke test: `xvfb-run -a python3 smoke_gui.py`.
+
+## Community reports / Community-Testberichte
+
+[Hardware compatibility report / Hardware-Testbericht](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=hardware_test.md) · [Bug report / Fehlerbericht](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=bug_report.md)
+
+Successful physical transfers are welcome, too. / Auch erfolgreiche praktische Übertragungen bitte melden.
