@@ -287,7 +287,7 @@ func updateSlotPreview() {
 		ifText = strconv.Itoa(n - bands[v.Band].lo)
 	}
 	if draftMode {
-		state += tr(" | draft only", " | nur Entwurf")
+		state += tr(" | standalone", " | eigenständig")
 		if v == (TP{}) {
 			set(slotPreview, fmt.Sprintf("%02d | %s", active+1, tr("Empty draft slot – enter parameters", "Freier Entwurfsplatz – Parameter eingeben")))
 			return
@@ -298,7 +298,7 @@ func updateSlotPreview() {
 func updatePortPreview() {
 	if portPreview != 0 {
 		if draftMode {
-			set(portPreview, tr("Draft only – HEX basis required", "Nur Entwurf – HEX-Basis erforderlich"))
+			set(portPreview, get(controls[idPort])+" | 57600 / 8N1 | "+tr("standalone HEX", "eigenständige HEX"))
 			return
 		}
 		set(portPreview, get(controls[idPort])+" | 57600 / 8N1 | "+tr("not connected", "nicht verbunden"))
@@ -443,7 +443,7 @@ func refreshControls() {
 	for _, id := range []int{idSave, idList, idPreset1, idLabel, idProfile} {
 		enabled(controls[id], loaded && !busy)
 	}
-	enabled(controls[idSend], loaded && !busy && !draftMode)
+	enabled(controls[idSend], loaded && !busy)
 	enabled(controls[idBase], loaded && !busy && draftMode)
 	for _, id := range []int{idName, idFreq, idBand, idRate, idFec, idApply} {
 		enabled(controls[id], loaded && !busy && active >= 0 && !uiTP(active).Locked)
@@ -525,6 +525,12 @@ func loadFile() {
 		note("Invalid MSK 15 file.", "Ungültige MSK-15-Datei.", e)
 		return
 	}
+	if d, ok := generatedDraft(a); ok {
+		showDraft(d, p)
+		originalRaw = append([]byte(nil), b...)
+		statusText(tr("Generated HEX loaded: ", "Generierte HEX geladen: ") + filepath.Base(p) + tr(" | 288/288 checksums OK", " | 288/288 Prüfsummen OK"))
+		return
+	}
 	draftMode = false
 	source = a
 	originalRaw = append([]byte(nil), b...)
@@ -554,7 +560,7 @@ func showDraft(d Draft, p string) {
 	refreshControls()
 	updatePortPreview()
 	msg(bar, 0x402, 0, 0)
-	statusText(tr("Draft mode: no manufacturer data. Choose a compatible HEX basis before programming.", "Entwurfsmodus: keine Herstellerdaten. Vor Programmierung kompatible HEX-Basis wählen."))
+	statusText(tr("Standalone list: add transponders or apply the Custom Profile, then save HEX or program.", "Eigenständige Liste: Transponder eintragen oder Custom Profil anwenden, dann HEX speichern oder programmieren."))
 }
 func newBlank() {
 	if loaded && !confirm(tr("Replace current list with a blank draft?", "Aktuelle Liste durch einen leeren Entwurf ersetzen?")) {
@@ -609,33 +615,14 @@ func saveFile() {
 		note("Invalid edits.", "Ungültige Änderungen.", e)
 		return
 	}
+	image := source
 	if draftMode {
-		answer := u("MessageBoxW", mainH, w(tr("Save as programmable HEX?\r\n\r\nYes: select a compatible HEX basis and export HEX.\r\nNo: save editable draft (.msk15draft).\r\nCancel: keep editing.", "Als programmierbare HEX speichern?\r\n\r\nJa: kompatible HEX-Basis wählen und HEX speichern.\r\nNein: bearbeitbaren Entwurf (.msk15draft) speichern.\r\nAbbrechen: weiter bearbeiten.")), w("MSK 15 Configuration & Update Tool"), 0x123)
-		if answer == 6 {
-			chooseBasis()
-			if !draftMode { saveFile() }
-			return
-		}
-		if answer != 7 { return }
-		p := fileDialog(true, "MSK15_custom.msk15draft", "draft")
-		if p == "" {
-			return
-		}
-		if !validSavePath(p, ".msk15draft") {
-			alert(tr("Use a single .msk15draft extension, without .hex.", "Nur die Endung .msk15draft verwenden, ohne .hex."))
-			return
-		}
-		raw, e := draft.data()
-		if e == nil {
-			e = os.WriteFile(p, raw, 0600)
-		}
+		var e error
+		image, e = generateHEX(draft)
 		if e != nil {
-			note("Save failed.", "Speichern fehlgeschlagen.", e)
+			note("HEX generation failed.", "HEX-Erzeugung fehlgeschlagen.", e)
 			return
 		}
-		drawList()
-		statusText(tr("Draft saved: ", "Entwurf gespeichert: ") + p)
-		return
 	}
 	p := fileDialog(true, "MSK15_custom.hex", "hex")
 	if p == "" {
@@ -649,18 +636,14 @@ func saveFile() {
 		alert(tr("Choose a new file to protect the original.", "Zum Schutz des Originals eine neue Datei wählen."))
 		return
 	}
-	if e := os.WriteFile(p, source.data(), 0644); e != nil {
+	if e := os.WriteFile(p, image.data(), 0644); e != nil {
 		note("Save failed.", "Speichern fehlgeschlagen.", e)
 		return
 	}
 	drawList()
-	statusText(tr("Saved: ", "Gespeichert: ") + p)
+	statusText(tr("HEX saved: ", "HEX gespeichert: ") + p + tr(" | 288/288 checksums", " | 288/288 Prüfsummen"))
 }
 func startTransfer() {
-	if draftMode {
-		alert(tr("A draft cannot be programmed. Choose a compatible HEX basis first.", "Ein Entwurf kann nicht programmiert werden. Zuerst kompatible HEX-Basis wählen."))
-		return
-	}
 	if busy {
 		return
 	}
@@ -668,15 +651,27 @@ func startTransfer() {
 		note("Invalid edits.", "Ungültige Änderungen.", e)
 		return
 	}
+	a := source
+	if draftMode {
+		var e error
+		a, e = generateHEX(draft)
+		if e != nil {
+			note("HEX generation failed.", "HEX-Erzeugung fehlgeschlagen.", e)
+			return
+		}
+	}
+	if e := programmableImage(a); e != nil {
+		alert(tr("Add at least one transponder before programming.", "Vor dem Programmieren mindestens einen Transponder eintragen."))
+		return
+	}
 	p := get(controls[idPort])
 	if p == "" {
 		alert(tr("Select a COM port.", "COM-Port auswählen."))
 		return
 	}
-	if !confirm(tr("Direct transfer tested on one MSK 15 under Windows 10 21H2. Keep the original HEX and a recovery method. Switch off the MSK 15 and connect its programming cable; display must show programming. Do not disconnect during transfer. Proceed on ", "Direkte Übertragung an einem MSK 15 unter Windows 10 21H2 erprobt. Original-HEX und Wiederherstellungsmöglichkeit bereithalten. MSK 15 ausschalten und Programmierkabel anschließen; Display muss Programmierung zeigen. Während der Übertragung nicht trennen. Fortfahren auf ") + p + "?") {
+	if !confirm(tr("Direct transfer tested on one MSK 15 under Windows 10 21H2. Keep a known working HEX and recovery method if available. Generated custom slots are not all hardware-tested. Switch off the MSK 15 and connect its programming cable; display must show programming. Do not disconnect during transfer. Proceed on ", "Direkte Übertragung an einem MSK 15 unter Windows 10 21H2 erprobt. Falls vorhanden funktionierende HEX und Wiederherstellungsmöglichkeit bereithalten. Eigene generierte Plätze sind nicht alle am Gerät getestet. MSK 15 ausschalten und Programmierkabel anschließen; Display muss Programmierung zeigen. Während der Übertragung nicht trennen. Fortfahren auf ") + p + "?") {
 		return
 	}
-	a := source
 	base, e := os.UserConfigDir()
 	if e == nil {
 		base = filepath.Join(base, "Sakuja290", "MSK15", "Backups")
@@ -685,7 +680,7 @@ func startTransfer() {
 	if e == nil {
 		snapshotPath, e = os.MkdirTemp(base, "transfer-")
 	}
-	if e == nil {
+	if e == nil && len(originalRaw) > 0 {
 		e = os.WriteFile(filepath.Join(snapshotPath, "input.hex"), originalRaw, 0600)
 	}
 	if e == nil {
@@ -731,7 +726,7 @@ func language() {
 	updateSlotPreview()
 	updatePortPreview()
 	if draftMode {
-		statusText(tr("Draft only – compatible HEX basis required.", "Nur Entwurf – kompatible HEX-Basis erforderlich."))
+		statusText(tr("Standalone list – HEX generation available.", "Eigenständige Liste – HEX-Erzeugung verfügbar."))
 	} else {
 		statusText(tr("Language: English", "Sprache: Deutsch"))
 	}
@@ -961,7 +956,7 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 					draft = b
 					drawList()
 					showSlot(active)
-					statusText(tr("Custom profile loaded in draft; HEX basis required for programming.", "Custom Profil im Entwurf geladen; HEX-Basis zur Programmierung erforderlich."))
+					statusText(tr("Custom profile loaded. Save HEX or program directly.", "Custom Profil geladen. HEX speichern oder direkt programmieren."))
 				}
 				break
 			}

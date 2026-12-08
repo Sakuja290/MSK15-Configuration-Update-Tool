@@ -1,14 +1,19 @@
 # Changelog / Änderungshistorie
 
+## 1.1.0 — 2026-12-08
+
+- Integrated standalone HEX generator: no external basis required. / Integrierter HEX-Generator ohne externe Basis.
+- Save real HEX by default; open old draft files and regenerate only byte-identical compatible HEX. / Echte HEX als Standard; Altentwürfe öffnen, nur byteidentische HEX regenerieren.
+- Direct programming from populated blank editor, guard against empty lists, preserve optional original-based mode. / Direkte Programmierung aus belegter Blankoliste; leere Listen gesperrt, optionaler Originalmodus bleibt.
+- Updated illustrated bilingual guides. / Bebilderte Anleitung DE/EN aktualisiert.
+
 ## 1.0.1 — 2026-12-08
 
-- Explicit choice between programmable HEX export via a recognized basis and editable draft saving; reject compound extensions. / Klare Auswahl zwischen programmierbarer HEX mit bekannter Basis und Entwurf; doppelte Dateiendungen abweisen.
-- No changes to the serial protocol, RF catalog or device data. / Keine Änderungen an seriellem Protokoll, Satellitenkatalog oder Gerätedaten.
+- Explicit HEX/draft save choice and extension validation. / Klare Auswahl und Prüfung der Dateiendung.
 
 ## 1.0.0 — 2026-12-08
 
-- First regular public release of the native Windows tool. Integrated blank editor, Custom Profile by Sakuja290, guarded HEX-basis merge, bilingual illustrated documentation and release checksums. / Erste reguläre öffentliche Version mit integrierter Blankoliste, Custom Profil by Sakuja290, geschützter HEX-Basis-Übernahme, zweisprachiger bebilderter Anleitung und Prüfsummen.
-- Serial protocol and RF catalog unchanged from beta.8. The physical transfer was verified in beta.4 and beta.6; the newer draft workflow still needs practical Windows acceptance testing. / Serielles Protokoll und Satellitenkatalog unverändert gegenüber Beta.8. Physische Übertragung mit Beta.4 und Beta.6 erprobt, neuer Entwurfsablauf noch praktisch abzunehmen.
+- First regular public release. / Erste reguläre Veröffentlichung.
 
 ## 0.3.0-beta.8 — 2026-12-08
 

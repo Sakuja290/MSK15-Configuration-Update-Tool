@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const version = "1.0.1"
+const version = "1.1.0"
 const defaultLabel = "GER4C+ SAKUJA290"
 
 type Image [288]string
