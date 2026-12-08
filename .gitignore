@@ -1,0 +1,10 @@
+*.exe
+*.hex
+*.HEX
+*.Hex
+*.pdf
+*.PDF
+*.rar
+*.zip
+/dist/
+/fixtures/

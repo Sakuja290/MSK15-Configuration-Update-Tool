@@ -1,0 +1,33 @@
+slot,position,old_mhz,new_mhz,band,symbolrate,fec,status,source,notes
+1,19.2E,10744,11244,HL,22000,5/6,hardware-tested,local measurement 2026-12-08,Preserve tested T2
+2,19.2E,11836,11836,HH,27500,3/4,hardware-tested,local measurement 2026-12-08,Preserve tested T2
+3,19.2E,11597,11068,VL,22000,5/6,hardware-tested,local measurement 2026-12-08,Preserve tested T2
+4,19.2E,12480,12480,VH,27500,3/4,hardware-tested,local measurement 2026-12-08,Preserve tested T2
+5,13E,11054,11137,HL,27500,3/4,candidate,https://www.satindex.de/frequenz/11137/,Arqiva regular multiplex
+6,13E,12654,12322,HH,27500,3/4,candidate,https://www.lyngsat.com/muxes/Hotbird-13G_Wide_12322-H.html,Eutelsat wide regular multiplex
+7,13E,10949,10992,VL,27500,2/3,candidate,https://www.satindex.de/frequenz/10992/,RAI wide and recent signal
+8,13E,11804,11881,VH,27500,3/4,candidate,https://www.lyngsat.com/muxes/Hotbird-13F_Wide_11881-V.html,Sky Italia wide
+9,42E,11558,11558,VL,30000,2/3,listed,https://www.lyngsat.com/muxes/Turksat-3A_West_11558-V.html,West beam
+10,42E,11958,11958,VH,27500,5/6,legacy-unverified,https://www.lyngsat.com/muxes/Turksat-4A_Turkey_11958-V.html,TRT moved services in August; Turkey beam; no dependable high-band replacement established
+11,39E,12524,12524,VH,30000,7/8,candidate,https://www.lyngsat.com/muxes/Hellas-Sat-3_Europe_12524-V.html,Changed H to V; Orange Romania
+12,39E,12688,12688,VH,30000,7/8,listed,https://www.lyngsat.com/muxes/Hellas-Sat-3_Europe_12688-V.html,Europe beam
+13,28.2E,12188,11224,HL,27500,2/3,candidate,https://www.lyngsat.com/muxes/Astra-2G_Europe-Ku_11224-H.html,Europe beam regular multiplex
+14,28.2E,12207,11264,VL,27500,2/3,candidate,https://www.lyngsat.com/muxes/Astra-2G_Europe-Ku_11264-V.html,Europe beam regular multiplex
+15,23.5E,12070,12070,HH,27500,3/4,listed,https://www.lyngsat.com/muxes/Astra-3C_West_12070-H.html,West beam
+16,23.5E,12168,12168,VH,27500,3/4,listed,https://www.lyngsat.com/muxes/Astra-3C_West_12168-V.html,West beam
+17,16E,11262,11262,HL,30000,2/3,legacy-unverified,https://www.satindex.de/transponderv-8.php,Original now DVB-S2; possible narrowband alternative 12593 V 2500 2/3 requires encoding validation
+18,16E,11262,11262,HL,30000,2/3,legacy-unverified,https://www.lyngsat.com/muxes/Eutelsat-16A_Europe-A_12563-H.html,Original duplicate; possible alternative 12563 H 3703 7/8 but encoding not validated
+19,10E,11346,11346,HL,27500,3/4,legacy-unverified,https://www.lyngsat.com/muxes/Eutelsat-10B_Europe-Wide_10771-H.html,No dependable active regular compatible carrier established; 10771 H 22960 appears empty
+20,9E,11938,11823,HH,27500,3/4,candidate,https://www.lyngsat.com/muxes/Eutelsat-9B_Wide_11823-H.html,Wide beam regular data/TV/radio multiplex
+21,9E,11996,11996,VH,27500,3/4,listed,https://www.lyngsat.com/muxes/Eutelsat-9B_Wide_11996-V.html,Wide beam CCTV multiplex
+22,7E,11221,11221,HL,27500,3/4,legacy-unverified,https://www.lyngsat.com/muxes/Eutelsat-7B_Europe-B_11387-H.html,11387 H 27500 5/6 has weak footprint and recent removals; keep legacy marked
+23,7E,10721,10721,VL,27500,3/4,listed,https://www.lyngsat.com/muxes/Eutelsat-7C_West_10721-V.html,West beam
+24,4.8E,11766,11727,HH,27500,3/4,candidate,https://www.lyngsat.com/muxes/Astra-4A_Europe_11727-H.html,Regular professional distribution Europe beam
+25,4.8E,12130,12130,VH,27500,3/4,listed,https://www.lyngsat.com/muxes/Astra-4A_Europe_12130-V.html,Europe beam radio
+26,0.8W,12092,12130,HH,28000,7/8,candidate,https://www.lyngsat.com/muxes/Thor-5_T2_12130-H.html,T2 beam
+27,0.8W,12418,12418,VH,28000,7/8,listed,https://www.lyngsat.com/muxes/Thor-5_T2_12418-V.html,T2 beam
+28,30W,12360,12360,HH,27500,5/6,legacy-unverified,https://www.lyngsat.com/muxes/Hispasat-30W-5_Europe_12360-H.html,Original DVB-S2; no dependable horizontal DVB-S replacement established
+29,30W,12092,12092,VH,27500,3/4,legacy-unverified,https://www.lyngsat.com/muxes/Hispasat-30W-6_Europe-and-North-Africa_11515-V.html,11515 V 4000 2/3 regular radio; symbol-rate encoding not validated
+30,,65535,,,,,empty,,Preserved
+31,,65535,,,,,empty,,Preserved
+32,,65535,,,,,empty,,Preserved
