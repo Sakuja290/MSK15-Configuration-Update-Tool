@@ -1,9 +1,16 @@
 # Changelog / Änderungshistorie
 
+## 0.3.0-beta.5 — 2026-12-08
+
+- Beta.4 physical transfer confirmed: Windows 10 21H2, physical COM port, 288/288 ACKs, reboot, label, slot navigation and four Astra planes. / Praktischer Gerätetest der Beta.4 bestanden.
+- Sole preset `GER4C+ SAKUJA290`; short `-O` suffix for unverified legacy records, retain position and actual band. / Einzige Vorlage, kurze Altkennzeichnung, Orbitalposition und Empfangsebene erhalten.
+- Resizable/maximizable window, F11 maximize/restore, bold primary buttons and Unicode monospace previews. / Maximierbares Fenster, F11, markante Hauptbuttons und Unicode-Vorschau.
+- Bilingual cable notes and SHA-256 release checksums. / Zweisprachige Kabelhinweise und SHA-256-Prüfsummen.
+- Serial protocol unchanged. New UI and legacy names still need acceptance testing. / Serielles Protokoll unverändert; neue Oberfläche und Namen noch abzunehmen.
+
 ## 0.3.0-beta.4 — 2026-12-08
 
-- Keep `GER 4C+Sakuja290` as the sole list-label preset; custom text and live preview remain available. / Nur `GER 4C+Sakuja290` als Standardvorlage; freie Texteingabe und Live-Vorschau bleiben erhalten.
-- No changes to transponder data or serial protocol. / Keine Änderungen an Transponderdaten oder seriellem Protokoll.
+- Retain one standard label preset; free text remains available. / Nur eine Standardvorlage; freie Eingabe bleibt möglich.
 
 ## 0.3.0-beta.3 — 2026-12-08
 

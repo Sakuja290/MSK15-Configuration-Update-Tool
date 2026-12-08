@@ -37,7 +37,10 @@ func applyCatalog(a Image) (Image, error) {
 		}
 		switch r[7] {
 		case "legacy-unverified":
-			t.Name = fmt.Sprintf("OLD %s %02d", r[1], i)
+			t.Name, e = legacyName(t.Name, t.Band)
+			if e != nil {
+				return a, fmt.Errorf("slot %d: %w", i, e)
+			}
 		case "hardware-tested", "candidate", "listed":
 			t.Freq = r[3]
 			t.Band = r[4]
@@ -54,4 +57,21 @@ func applyCatalog(a Image) (Image, error) {
 		}
 	}
 	return b, nil
+}
+
+// Retain the satellite, orbital position and actual band, removing whitespace only as needed.
+// A mismatch between the original label and decoded band (slot 18) is corrected.
+func legacyName(original, band string) (string, error) {
+	n := strings.TrimSpace(original)
+	if len(n) >= 2 && (strings.HasSuffix(n, "HL") || strings.HasSuffix(n, "HH") || strings.HasSuffix(n, "VL") || strings.HasSuffix(n, "VH")) {
+		n = n[:len(n)-2] + band
+	}
+	if validName(n + "-O") {
+		return n + "-O", nil
+	}
+	n = strings.ReplaceAll(n, " ", "") + "-O"
+	if !validName(n) {
+		return "", fmt.Errorf("legacy name does not fit display")
+	}
+	return n, nil
 }

@@ -33,3 +33,27 @@ jobs:
         with:
           name: MSK15-Windows-${{ matrix.arch }}
           path: dist/*.exe
+  publish-prerelease:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.3.0-beta.5:')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: MSK15-Windows-*
+          path: release
+          merge-multiple: true
+      - name: Checksums and prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          grep -Fx 'const version = "0.3.0-beta.5"' core.go
+          test -s release/MSK15-amd64.exe
+          test -s release/MSK15-386.exe
+          cp README.md README.de.md CABLE.md CHANGELOG.md PROTOCOL.md LICENSE release/
+          (cd release && sha256sum MSK15-amd64.exe MSK15-386.exe > SHA256SUMS.txt)
+          gh release create v0.3.0-beta.5 --target "$GITHUB_SHA" --prerelease --title 'MSK 15 Configuration & Update Tool v0.3.0-beta.5' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md

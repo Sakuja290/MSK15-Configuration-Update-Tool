@@ -36,7 +36,7 @@ func TestProfile(t *testing.T) {
 			t.Fatal(e)
 		}
 		for _, i := range []int{9, 16, 17, 18, 21, 27, 28} {
-			if !strings.HasPrefix(b.tp(i).Name, "OLD ") || !bytes.Equal(b.block(i)[16:], a.block(i)[16:]) {
+			if !strings.HasSuffix(b.tp(i).Name, "-O") || !bytes.Equal(b.block(i)[16:], a.block(i)[16:]) {
 				t.Fatal("legacy altered", i)
 			}
 		}
@@ -52,7 +52,7 @@ func TestProfile(t *testing.T) {
 				t.Fatal("empty changed")
 			}
 		}
-		if e = b.setLabel("GER 4C+Sakuja290"); e != nil {
+		if e = b.setLabel(defaultLabel); e != nil {
 			t.Fatal(e)
 		}
 		if f == "Germany5A_Astra_TEST2.Hex" {
@@ -73,5 +73,20 @@ func TestTrace(t *testing.T) {
 	}
 	if strings.Count(b.String(), " TX ") != 288 || !strings.Contains(b.String(), " RX ") {
 		t.Fatal("incomplete trace")
+	}
+}
+
+func TestLegacyName(t *testing.T) {
+	for _, c := range []struct{ in, band, want string }{
+		{"Tuerksat 42e VH", "VH", "Tuerksat42eVH-O"},
+		{"Eutelsat 16e HL", "HL", "Eutelsat16eHL-O"},
+		{"Eutelsat 16e HH", "HL", "Eutelsat16eHL-O"},
+		{"Eutelsat 7e HL", "HL", "Eutelsat 7e HL-O"},
+		{"Hispasat 30w VH", "VH", "Hispasat30wVH-O"},
+	} {
+		got, e := legacyName(c.in, c.band)
+		if e != nil || got != c.want {
+			t.Fatalf("%q: %q, %v; want %q", c.in, got, e, c.want)
+		}
 	}
 }

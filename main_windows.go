@@ -115,13 +115,54 @@ var status, preview, bar uintptr
 var currentDone int
 var resultMu sync.Mutex
 var transferErr error
-var font uintptr
+var font, boldFont, previewFont uintptr
+
+type childLayout struct {
+	h                   uintptr
+	x, y, width, height int
+	id                  int
+	class               string
+}
+
+var layout []childLayout
+
+// Keep controls readable at their designed size and allocate extra room to the list and previews.
+func resizeUI(width, height int) {
+	dx, dy := width-970, height-710
+	if dx < 0 {
+		dx = 0
+	}
+	if dy < 0 {
+		dy = 0
+	}
+	for _, c := range layout {
+		x, y, w, h := c.x, c.y, c.width, c.height
+		if c.x >= 686 {
+			x += dx
+		} else if c.id == idList || c.h == slotPreview || c.h == status || c.h == bar || c.h == portPreview || (c.x == 16 && c.width >= 638) {
+			w += dx
+		}
+		if c.y >= 544 || (c.x == 16 && c.y >= 421) {
+			y += dy
+		}
+		if c.id == idList {
+			h += dy
+		}
+		u("MoveWindow", c.h, uintptr(x), uintptr(y), uintptr(w), uintptr(h), 1)
+	}
+}
+
+func makeFont(face string, height, weight int) uintptr {
+	return api(gdi, "CreateFontW", uintptr(int32(-height)), 0, 0, 0, uintptr(weight), 0, 0, 0, 1, 0, 0, 5, 0, w(face))
+}
+
 var slotPreview, portPreview, lcdBrush uintptr
 var updating bool
 
 func control(class, text string, x, y, ww, hh int, style uintptr, id int) uintptr {
 	h := u("CreateWindowExW", 0, w(class), w(text), 0x50000000|style, uintptr(x), uintptr(y), uintptr(ww), uintptr(hh), mainH, uintptr(id), instance, 0)
 	msg(h, 0x30, font, 1)
+	layout = append(layout, childLayout{h, x, y, ww, hh, id, class})
 	if id != 0 {
 		controls[id] = h
 	}
@@ -135,7 +176,17 @@ func label(en, de string, x, y, ww, hh int) {
 	}{h, en, de})
 }
 func btn(id int, en, de string, x, y, ww int) {
-	h := control("BUTTON", tr(en, de), x, y, ww, 30, 0x10000, id)
+	style := uintptr(0x10000)
+	if id == idSend {
+		style |= 1
+	} // default-button border
+	h := control("BUTTON", tr(en, de), x, y, ww, 30, style, id)
+	switch id {
+	case idOpen, idSave, idProfile, idApply, idSend:
+		if boldFont != 0 {
+			msg(h, 0x30, boldFont, 1)
+		}
+	}
 	labelControls = append(labelControls, struct {
 		h      uintptr
 		en, de string
@@ -457,7 +508,7 @@ func startTransfer() {
 		alert(tr("Select a COM port.", "COM-Port auswählen."))
 		return
 	}
-	if !confirm(tr("EXPERIMENTAL: direct transfer is not hardware-tested. Keep the original HEX and a recovery method. Switch off the MSK 15 and connect its programming cable; display must show programming. Do not disconnect during transfer. Proceed on ", "EXPERIMENTELL: direkte Übertragung noch nicht am Gerät getestet. Original-HEX und Wiederherstellungsmöglichkeit bereithalten. MSK 15 ausschalten und Programmierkabel anschließen; Display muss Programmierung zeigen. Während der Übertragung nicht trennen. Fortfahren auf ") + p + "?") {
+	if !confirm(tr("Direct transfer tested on one MSK 15 under Windows 10 21H2. Keep the original HEX and a recovery method. Switch off the MSK 15 and connect its programming cable; display must show programming. Do not disconnect during transfer. Proceed on ", "Direkte Übertragung an einem MSK 15 unter Windows 10 21H2 erprobt. Original-HEX und Wiederherstellungsmöglichkeit bereithalten. MSK 15 ausschalten und Programmierkabel anschließen; Display muss Programmierung zeigen. Während der Übertragung nicht trennen. Fortfahren auf ") + p + "?") {
 		return
 	}
 	a := source
@@ -546,6 +597,8 @@ func testPort() {
 }
 func createUI() {
 	font = api(gdi, "GetStockObject", 17)
+	boldFont = makeFont("Segoe UI", 14, 700)
+	previewFont = makeFont("Consolas", 16, 400)
 	label("MSK 15 Configuration & Update Tool  |  v"+version+"  |  Developed by Sakuja290", "MSK 15 Configuration & Update Tool  |  v"+version+"  |  Developed by Sakuja290", 16, 12, 930, 26)
 	btn(idLang, "Deutsch / German", "English / Englisch", 800, 42, 154)
 	btn(idOpen, "Open HEX…", "HEX öffnen…", 16, 42, 135)
@@ -555,7 +608,7 @@ func createUI() {
 	label("List label (1–16 ASCII characters)", "Listenname (1–16 ASCII-Zeichen)", 16, 86, 320, 22)
 	edit(idLabel, 16, 112, 290)
 	msg(controls[idLabel], 0xC5, 16, 0)
-	btn(idPreset1, "GER 4C+Sakuja290", "GER 4C+Sakuja290", 320, 110, 165)
+	btn(idPreset1, defaultLabel, defaultLabel, 320, 110, 240)
 	preview = control("STATIC", "", 686, 83, 268, 88, 0x1000, 0)
 	charCount = control("STATIC", "", 320, 140, 250, 20, 0, 0)
 	updatePreview()
@@ -580,11 +633,13 @@ func createUI() {
 	btn(idClear, "Clear slot", "Platz leeren", 824, 511, 130)
 	label("Live slot preview / configuration", "Live-Vorschau / Konfiguration", 16, 421, 638, 20)
 	slotPreview = control("STATIC", "", 16, 443, 638, 90, 0x1000, 0)
-	msg(slotPreview, 0x30, api(gdi, "GetStockObject", 10), 1)
-	msg(preview, 0x30, api(gdi, "GetStockObject", 10), 1)
+	if previewFont != 0 {
+		msg(slotPreview, 0x30, previewFont, 1)
+		msg(preview, 0x30, previewFont, 1)
+	}
 	lcdBrush = api(gdi, "CreateSolidBrush", 0x0052CEA5)
 
-	label("Direct COM transfer – experimental / 57600 8N1", "Direkte COM-Übertragung – experimentell / 57600 8N1", 16, 544, 700, 25)
+	label("Direct COM transfer / 57600 8N1", "Direkte COM-Übertragung / 57600 8N1", 16, 544, 700, 25)
 	combo(idPort, 16, 574, 138, nil)
 	btn(idRefresh, "Refresh ports", "Ports aktualisieren", 164, 572, 165)
 	btn(idSend, "Program MSK 15…", "MSK 15 programmieren…", 340, 572, 220)
@@ -602,6 +657,17 @@ func createUI() {
 }
 func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 	switch m {
+	case 0x24: // WM_GETMINMAXINFO: prevent the fixed baseline from being clipped by shrinking.
+		if lp != 0 {
+			p := (*[10]int32)(unsafe.Pointer(lp))
+			p[6], p[7] = 990, 760
+			return 0
+		}
+	case 0x5: // WM_SIZE
+		if wp != 1 && len(layout) > 0 {
+			resizeUI(int(lp&0xffff), int((lp>>16)&0xffff))
+		}
+		return 0
 	case 0x138:
 		if lcdBrush != 0 && (lp == preview || lp == slotPreview) {
 			api(gdi, "SetTextColor", wp, 0x00214c34)
@@ -668,7 +734,7 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 				updatePreview()
 			}
 		case idPreset1:
-			set(controls[idLabel], "GER 4C+Sakuja290")
+			set(controls[idLabel], defaultLabel)
 			updatePreview()
 		case idApply:
 			if e := applySlot(); e != nil {
@@ -760,6 +826,12 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 		u("DestroyWindow", h)
 		return 0
 	case 2:
+		if boldFont != 0 {
+			api(gdi, "DeleteObject", boldFont)
+		}
+		if previewFont != 0 {
+			api(gdi, "DeleteObject", previewFont)
+		}
 		if lcdBrush != 0 {
 			api(gdi, "DeleteObject", lcdBrush)
 		}
@@ -796,7 +868,7 @@ func main() {
 	if u("RegisterClassW", uintptr(unsafe.Pointer(&c))) == 0 {
 		return
 	}
-	mainH = u("CreateWindowExW", 0, c.Class, w("MSK 15 Configuration & Update Tool – Sakuja290"), 0x00CA0000, 0x80000000, 0x80000000, 990, 760, 0, 0, instance, 0)
+	mainH = u("CreateWindowExW", 0, c.Class, w("MSK 15 Configuration & Update Tool – Sakuja290"), 0x00CF0000, 0x80000000, 0x80000000, 990, 760, 0, 0, instance, 0)
 	if mainH == 0 {
 		return
 	}
@@ -808,6 +880,14 @@ func main() {
 		r := int32(u("GetMessageW", uintptr(unsafe.Pointer(&m)), 0, 0, 0))
 		if r <= 0 {
 			break
+		}
+		if m.Message == 0x100 && m.W == 0x7A { // F11: maximize or restore
+			if u("IsZoomed", mainH) != 0 {
+				u("ShowWindow", mainH, 9)
+			} else {
+				u("ShowWindow", mainH, 3)
+			}
+			continue
 		}
 		u("TranslateMessage", uintptr(unsafe.Pointer(&m)))
 		u("DispatchMessageW", uintptr(unsafe.Pointer(&m)))
