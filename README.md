@@ -79,3 +79,7 @@ See `transponders.csv` for the December 2026 review: 4 hardware-tested Astra slo
 ## Linux and macOS
 
 Version 1.2.0 adds a standalone Tk desktop frontend with the same Go HEX core. Linux x64/ARM64 and macOS Intel/Apple Silicon are build targets. Linux GUI and pseudoterminal serial tests passed locally; physical MSK 15 transfers on Linux/macOS remain unverified. The macOS application is not notarized. See [installation and serial ports](docs/DESKTOP.md). The illustrated Windows guides still cover the tested Windows workflow.
+
+## Community hardware testing
+
+Windows has been tested on a physical MSK 15. Linux and macOS are available for community validation; physical serial programming on these platforms is not yet confirmed. Please report successful tests as well as problems using the [hardware compatibility report](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=hardware_test.md) or [bug report](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=bug_report.md). Include OS/version, architecture, adapter chipset, port, acknowledged records, restart and reception results. Redact personal data from logs and screenshots. Keep a known recovery method before programming.
