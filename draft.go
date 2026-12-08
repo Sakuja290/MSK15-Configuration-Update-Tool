@@ -8,124 +8,147 @@ import (
 	"strings"
 )
 
-// Drafts are deliberately NOT hardware HEX files. Only documented fields are saved.
-const draftFormat = "MSK15-DRAFT-1"
-const draftMarker = "44524146542D4F4E" // DRAFT-ON; never copied to a real device image
+// A Draft contains only independent catalog/editor fields, never device control bytes.
+const draftFormat = "sakuja290-msk15-draft-v1"
 
-type draftFile struct {
+type Draft struct {
 	Format string `json:"format"`
 	Label  string `json:"label"`
 	Slots  [32]TP `json:"slots"`
 }
 
-func newDraft() Image {
-	var a Image
-	for i := range a {
-		p := prefix(i) + "FFFFFFFFFFFFFFFF"
-		if i < 32 {
-			p += "  "
-		}
-		a[i] = p + sum(p)
+func blankDraft() Draft { return Draft{Format: draftFormat, Label: defaultLabel} }
+func (d Draft) tp(i int) TP {
+	t := d.Slots[i]
+	if t == (TP{}) {
+		t.Empty = true
 	}
-	p := prefix(2) + draftMarker + "  "
-	a[2] = p + sum(p)
-	_ = a.setLabel(defaultLabel)
-	return a
+	return t
 }
-func (a Image) isDraft() bool { return len(a[2]) == 24 && a[2][4:20] == draftMarker }
-
-func (a *Image) setDraftSlot(i int, t TP) error {
-	if !a.isDraft() || i < 0 || i >= 32 {
-		return fmt.Errorf("not a draft slot")
-	}
-	if t.Empty {
-		return nil
-	}
-	band, ok := bands[t.Band]
-	rate, rok := rates[t.Rate]
-	f, fok := fecs[t.FEC]
+func validateDraftTP(t TP) error {
 	n, e := strconv.Atoi(t.Freq)
-	if !validName(t.Name) || !ok || !rok || !fok || e != nil || n < 10700 || n > 12750 || (n < 11700) != strings.HasSuffix(t.Band, "L") {
-		return fmt.Errorf("invalid draft parameters")
-	}
-	// Internal preview only. Unspecified bytes are FF, not claimed device parameters.
-	b := a.block(i)
-	copy(b[:16], padded(t.Name))
-	copy(b[25:29], dec(rate))
-	b[34] = f
-	put16(b, 36, n)
-	put16(b, 38, band.lo)
-	b[42] = band.code
-	for j := 0; j < 8; j++ {
-		k := 32 + i*8 + j
-		p := prefix(k) + enc(b[j*8:j*8+8])
-		a[k] = p + sum(p)
+	_, bok := bands[t.Band]
+	_, rok := rates[t.Rate]
+	_, fok := fecs[t.FEC]
+	if t.Empty || t.Locked || !validName(t.Name) || e != nil || !bok || !rok || !fok || n < 10700 || n > 12750 || (n < 11700) != strings.HasSuffix(t.Band, "L") {
+		return fmt.Errorf("invalid name, frequency/band, symbol rate or FEC")
 	}
 	return nil
 }
-func (a Image) documentData() ([]byte, error) {
-	if !a.isDraft() {
-		return a.data(), nil
+func (d *Draft) edit(i int, t TP) error {
+	if i < 0 || i >= 32 {
+		return fmt.Errorf("invalid slot")
 	}
-	d := draftFile{Format: draftFormat, Label: a.label()}
-	for i := range d.Slots {
-		d.Slots[i] = a.tp(i)
+	if t == (TP{}) {
+		d.Slots[i] = t
+		return nil
+	}
+	if e := validateDraftTP(t); e != nil {
+		return e
+	}
+	d.Slots[i] = t
+	return nil
+}
+func (d Draft) validate() error {
+	if d.Format != draftFormat || !validName(d.Label) {
+		return fmt.Errorf("invalid draft format or label")
+	}
+	for i, t := range d.Slots {
+		if t != (TP{}) {
+			if e := validateDraftTP(t); e != nil {
+				return fmt.Errorf("slot %d: %w", i+1, e)
+			}
+		}
+	}
+	return nil
+}
+func parseDraft(raw []byte) (Draft, error) {
+	var wire struct {
+		Format string `json:"format"`
+		Label  string `json:"label"`
+		Slots  []TP   `json:"slots"`
+	}
+	var d Draft
+	dec := json.NewDecoder(strings.NewReader(string(raw)))
+	dec.DisallowUnknownFields()
+	if e := dec.Decode(&wire); e != nil {
+		return d, e
+	}
+	if len(wire.Slots) != 32 {
+		return d, fmt.Errorf("expected 32 draft slots")
+	}
+	if wire.Format != draftFormat && wire.Format != "MSK15-DRAFT-1" {
+		return d, fmt.Errorf("unknown draft format")
+	}
+	d = blankDraft()
+	d.Label = wire.Label
+	for i, t := range wire.Slots {
+		if wire.Format == "MSK15-DRAFT-1" && t.Empty {
+			if t.Name != "" || t.Freq != "" || t.Band != "" || t.Rate != "" || t.FEC != "" {
+				return Draft{}, fmt.Errorf("invalid empty legacy slot")
+			}
+			t = TP{}
+		}
+		d.Slots[i] = t
+	}
+	return d, d.validate()
+}
+func (d Draft) data() ([]byte, error) {
+	if e := d.validate(); e != nil {
+		return nil, e
 	}
 	return json.MarshalIndent(d, "", "  ")
 }
-func parseDocument(raw []byte) (Image, error) {
-	if !strings.HasPrefix(strings.TrimSpace(string(raw)), "{") {
-		a, e := parse(raw)
-		if e == nil && a.isDraft() {
-			return Image{}, fmt.Errorf("raw draft image is not a hardware HEX")
-		}
-		return a, e
+func draftCatalog(d Draft) (Draft, error) {
+	if e := d.validate(); e != nil {
+		return d, e
 	}
-	var d draftFile
-	if e := json.Unmarshal(raw, &d); e != nil {
-		return Image{}, e
-	}
-	if d.Format != draftFormat {
-		return Image{}, fmt.Errorf("unknown draft format")
-	}
-	a := newDraft()
-	if e := a.setLabel(d.Label); e != nil {
-		return Image{}, e
-	}
-	for i, t := range d.Slots {
-		if e := a.setDraftSlot(i, t); e != nil {
-			return Image{}, fmt.Errorf("slot %d: %w", i+1, e)
-		}
-	}
-	return a, nil
-}
-
-func applyDraftCatalog(a Image) (Image, error) {
-	b := newDraft()
-	if e := b.setLabel(a.label()); e != nil {
-		return a, e
-	}
+	b := blankDraft()
+	b.Label = d.Label
+	names := []string{"Astra 19.2e HL", "Astra 19.2e HH", "Astra 19.2e VL", "Astra 19.2e VH", "Hotbird 13e HL", "Hotbird 13e HH", "Hotbird 13e VL", "Hotbird 13e VH", "Tuerksat 42e VL", "Tuerksat42eVH-O", "HellasSat 39e VH", "HellasSat 39e VH", "Astra 28.2e HL", "Astra 28.2e VL", "Astra 23.5e HH", "Astra 23.5e VH", "Eutelsat16eHL-O", "Eutelsat16eHL-O", "Eutelsat10eHL-O", "Eutelsat 9e HH", "Eutelsat 9e VH", "Eutelsat 7e HL-O", "Eutelsat 7e VL", "Astra 4.8e HH", "Astra 4.9e VH", "Thor 0,8w HH", "Thor 0,8w VH", "Hispasat30wHH-O", "Hispasat30wVH-O"}
 	rows, e := csv.NewReader(strings.NewReader(catalog)).ReadAll()
 	if e != nil {
-		return a, e
+		return d, e
 	}
-	names := map[string]string{"19.2E": "Astra 19.2e", "13E": "Hotbird 13e", "42E": "Tuerksat 42e", "39E": "HellasSat 39e", "28.2E": "Astra 28.2e", "23.5E": "Astra 23.5e", "16E": "Eutelsat 16e", "10E": "Eutelsat 10e", "9E": "Eutelsat 9e", "7E": "Eutelsat 7e", "4.8E": "Astra 4.8e", "0.8W": "Thor 0.8w", "30W": "Hispasat 30w"}
 	for _, r := range rows[1:] {
+		i, e := strconv.Atoi(r[0])
+		if e != nil || i < 1 || i > 32 {
+			return d, fmt.Errorf("invalid catalog slot")
+		}
 		if r[7] == "empty" {
 			continue
 		}
-		i, e := strconv.Atoi(r[0])
-		if e != nil || i < 1 || i > 32 {
-			return a, fmt.Errorf("invalid catalog slot")
+		if i > len(names) {
+			return d, fmt.Errorf("invalid catalog name")
 		}
-		n := names[r[1]] + " " + r[4]
-		if r[7] == "legacy-unverified" {
-			n, e = legacyName(n, r[4])
-			if e != nil {
-				return a, e
-			}
+		if e = b.edit(i-1, TP{Name: names[i-1], Band: r[4], Freq: r[3], Rate: r[5], FEC: r[6]}); e != nil {
+			return d, e
 		}
-		if e = b.setDraftSlot(i-1, TP{Name: n, Band: r[4], Freq: r[3], Rate: r[5], FEC: r[6]}); e != nil {
+	}
+	return b, nil
+}
+
+// Only a recognized real HEX base is accepted. Keep its header and all undocumented bytes.
+// Empty draft slots do not erase base entries. New device slots require explicit cloning in HEX mode.
+func mergeDraft(a Image, d Draft) (Image, error) {
+	if e := d.validate(); e != nil {
+		return a, e
+	}
+	if _, e := applyCatalog(a); e != nil {
+		return a, e
+	}
+	b := a
+	if e := b.setLabel(d.Label); e != nil {
+		return a, e
+	}
+	for i, t := range d.Slots {
+		if t == (TP{}) {
+			continue
+		}
+		if b.tp(i).Locked {
+			return a, fmt.Errorf("slot %d requires an occupied compatible HEX slot; leave it empty in the draft, then clone it in HEX mode after merging", i+1)
+		}
+		if e := b.edit(i, t); e != nil {
 			return a, e
 		}
 	}

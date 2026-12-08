@@ -94,7 +94,8 @@ const (
 	idClone    = 122
 	idClear    = 123
 	idReset    = 124
-	idNewDraft = 125
+	idBlank    = 125
+	idBase     = 126
 )
 
 var mainH, instance uintptr
@@ -106,6 +107,8 @@ var labelControls []struct {
 var german = true
 var savedSettings settings
 var source Image
+var draftMode bool
+var draft Draft
 var originalRaw []byte
 var snapshotPath string
 var charCount uintptr
@@ -183,7 +186,7 @@ func btn(id int, en, de string, x, y, ww int) {
 	} // default-button border
 	h := control("BUTTON", tr(en, de), x, y, ww, 30, style, id)
 	switch id {
-	case idOpen, idSave, idProfile, idApply, idSend, idNewDraft:
+	case idOpen, idSave, idProfile, idApply, idSend, idBlank, idBase:
 		if boldFont != 0 {
 			msg(h, 0x30, boldFont, 1)
 		}
@@ -245,13 +248,13 @@ func updateSlotPreview() {
 	if updating || slotPreview == 0 || !loaded || active < 0 {
 		return
 	}
-	t := source.tp(active)
-	if t.Empty {
+	t := uiTP(active)
+	if t.Empty && !draftMode {
 		detail := tr("Select a template and clone to edit.", "Vorlage auswählen und kopieren.")
 		template := get(controls[idTemplate])
 		if len(template) >= 2 {
 			if i, e := strconv.Atoi(template[:2]); e == nil && i >= 1 && i <= 32 {
-				v := source.tp(i - 1)
+				v := uiTP(i - 1)
 				detail = fmt.Sprintf("%s: %s\r\n%s MHz %s | SR %s | FEC %s", tr("Template", "Vorlage"), v.Name, v.Freq, v.Band, v.Rate, v.FEC)
 			}
 		}
@@ -263,29 +266,41 @@ func updateSlotPreview() {
 		return
 	}
 	v := formTP()
-	a := source
-	err := a.edit(active, v)
-	state := tr("Valid configuration (not an RF test)", "Gültige Konfiguration (kein Empfangstest)")
-	if source.isDraft() {
-		state = tr("Draft - programming disabled", "Entwurf - Programmierung gesperrt")
+	var err error
+	if draftMode {
+		if v != (TP{}) {
+			err = validateDraftTP(v)
+		}
+	} else {
+		a := source
+		err = a.edit(active, v)
 	}
+	state := tr("Valid configuration (not an RF test)", "Gültige Konfiguration (kein Empfangstest)")
 	if err != nil {
 		state = tr("INVALID: check name, frequency/band, SR and FEC", "UNGÜLTIG: Name, Frequenz/Ebene, SR und FEC prüfen")
 	} else if v != t {
 		state = tr("Valid • pending edit", "Gültig • Änderung noch nicht übernommen")
 	}
-	if source.isDraft() && err == nil {
-		state = tr("Draft - programming disabled", "Entwurf - Programmierung gesperrt")
-	}
 	ifText := "--"
-	if err == nil {
+	if err == nil && v != (TP{}) {
 		n, _ := strconv.Atoi(v.Freq)
 		ifText = strconv.Itoa(n - bands[v.Band].lo)
+	}
+	if draftMode {
+		state += tr(" | draft only", " | nur Entwurf")
+		if v == (TP{}) {
+			set(slotPreview, fmt.Sprintf("%02d | %s", active+1, tr("Empty draft slot – enter parameters", "Freier Entwurfsplatz – Parameter eingeben")))
+			return
+		}
 	}
 	set(slotPreview, fmt.Sprintf("%02d | %s\r\n%s MHz  %s  DVB-S/QPSK\r\nSR %s kSym/s  FEC %s  IF %s MHz\r\n%s", active+1, v.Name, v.Freq, v.Band, v.Rate, v.FEC, ifText, state))
 }
 func updatePortPreview() {
 	if portPreview != 0 {
+		if draftMode {
+			set(portPreview, tr("Draft only – HEX basis required", "Nur Entwurf – HEX-Basis erforderlich"))
+			return
+		}
 		set(portPreview, get(controls[idPort])+" | 57600 / 8N1 | "+tr("not connected", "nicht verbunden"))
 	}
 }
@@ -294,7 +309,7 @@ func fillTemplates() {
 	msg(h, 0x14B, 0, 0)
 	if loaded {
 		for i := 0; i < 32; i++ {
-			t := source.tp(i)
+			t := uiTP(i)
 			if !t.Locked {
 				choice(h, fmt.Sprintf("%02d %s", i+1, t.Name))
 			}
@@ -302,7 +317,23 @@ func fillTemplates() {
 		msg(h, 0x14E, 0, 0)
 	}
 }
-func applyLabel() error { return source.setLabel(get(controls[idLabel])) }
+func uiTP(i int) TP {
+	if draftMode {
+		return draft.tp(i)
+	}
+	return source.tp(i)
+}
+func applyLabel() error {
+	v := get(controls[idLabel])
+	if draftMode {
+		if !validName(v) {
+			return fmt.Errorf("name: 1–16 printable ASCII characters")
+		}
+		draft.Label = v
+		return nil
+	}
+	return source.setLabel(v)
+}
 func formTP() TP {
 	return TP{Name: get(controls[idName]), Band: get(controls[idBand]), Freq: get(controls[idFreq]), Rate: get(controls[idRate]), FEC: get(controls[idFec])}
 }
@@ -310,7 +341,10 @@ func applySlot() error {
 	if active < 0 {
 		return nil
 	}
-	t := source.tp(active)
+	if draftMode {
+		return draft.edit(active, formTP())
+	}
+	t := uiTP(active)
 	if t.Locked {
 		return nil
 	}
@@ -321,11 +355,13 @@ func applyAll() error {
 		return fmt.Errorf("no file")
 	}
 	a := source
+	oldDraft := draft
 	if e := applyLabel(); e != nil {
 		return e
 	}
 	if e := applySlot(); e != nil {
 		source = a
+		draft = oldDraft
 		return e
 	}
 	return nil
@@ -337,7 +373,7 @@ func drawList() {
 		return
 	}
 	for i := 0; i < 32; i++ {
-		t := source.tp(i)
+		t := uiTP(i)
 		s := fmt.Sprintf("%02d    %s    %s    %s    %s    %s", i+1, t.Name, t.Band, t.Freq, t.Rate, t.FEC)
 		if t.Empty {
 			s = fmt.Sprintf("%02d    %s", i+1, tr("Empty", "Frei"))
@@ -358,7 +394,7 @@ func showSlot(i int) {
 	if i < 0 || i > 31 {
 		return
 	}
-	t := source.tp(i)
+	t := uiTP(i)
 	set(controls[idName], t.Name)
 	set(controls[idFreq], t.Freq)
 	for id, v := range map[int]string{idBand: t.Band, idRate: t.Rate, idFec: t.FEC} {
@@ -368,8 +404,8 @@ func showSlot(i int) {
 	for _, id := range []int{idName, idFreq, idBand, idRate, idFec, idApply} {
 		enabled(controls[id], !t.Locked && !busy)
 	}
-	enabled(controls[idTemplate], t.Empty && !busy)
-	enabled(controls[idClone], t.Empty && !busy)
+	enabled(controls[idTemplate], t.Empty && !busy && !draftMode)
+	enabled(controls[idClone], t.Empty && !busy && !draftMode)
 	enabled(controls[idClear], !t.Locked && !busy)
 	enabled(controls[idReset], !t.Locked && !busy)
 }
@@ -395,21 +431,22 @@ func refreshControls() {
 		enabled(controls[id], false)
 	}
 	if loaded && !busy && active >= 0 {
-		t := source.tp(active)
-		enabled(controls[idTemplate], t.Empty)
-		enabled(controls[idClone], t.Empty)
+		t := uiTP(active)
+		enabled(controls[idTemplate], t.Empty && !draftMode)
+		enabled(controls[idClone], t.Empty && !draftMode)
 		enabled(controls[idClear], !t.Locked)
 		enabled(controls[idReset], !t.Locked)
 	}
-	for _, id := range []int{idOpen, idLang, idRefresh, idPort, idTest, idLogs, idInfo, idReleases, idNewDraft} {
+	for _, id := range []int{idOpen, idBlank, idLang, idRefresh, idPort, idTest, idLogs, idInfo, idReleases} {
 		enabled(controls[id], !busy)
 	}
-	for _, id := range []int{idSave, idList, idPreset1, idLabel, idSend, idProfile} {
+	for _, id := range []int{idSave, idList, idPreset1, idLabel, idProfile} {
 		enabled(controls[id], loaded && !busy)
 	}
-	enabled(controls[idSend], loaded && !busy && !source.isDraft())
+	enabled(controls[idSend], loaded && !busy && !draftMode)
+	enabled(controls[idBase], loaded && !busy && draftMode)
 	for _, id := range []int{idName, idFreq, idBand, idRate, idFec, idApply} {
-		enabled(controls[id], loaded && !busy && active >= 0 && !source.tp(active).Locked)
+		enabled(controls[id], loaded && !busy && active >= 0 && !uiTP(active).Locked)
 	}
 }
 
@@ -429,21 +466,19 @@ type ofn struct {
 	Reserved2, FlagsEx                               uint32
 }
 
-func fileDialog(save bool, def string) string {
+func fileDialog(save bool, def, kind string) string {
 	buf := make([]uint16, 32768)
 	copy(buf, syscall.StringToUTF16(def))
 	filter := []uint16{}
+	filters := []string{"MSK 15 HEX (*.hex)", "*.hex"}
 	ext := "hex"
-	filters := []string{tr("MSK 15 files (*.hex;*.msk15draft)", "MSK 15 Dateien (*.hex;*.msk15draft)"), "*.hex;*.msk15draft", tr("All files (*.*)", "Alle Dateien (*.*)"), "*.*", ""}
-	if save {
-		if source.isDraft() {
-			ext = "msk15draft"
-			filters = []string{"MSK 15 Draft (*.msk15draft)", "*.msk15draft", ""}
-		} else {
-			filters = []string{"MSK 15 HEX (*.hex)", "*.hex", ""}
-		}
+	if kind == "draft" {
+		filters = []string{tr("MSK 15 draft (*.msk15draft)", "MSK 15 Entwurf (*.msk15draft)"), "*.msk15draft"}
+		ext = "msk15draft"
+	} else if kind == "any" {
+		filters = []string{tr("MSK 15 files (*.hex;*.msk15draft)", "MSK 15 Dateien (*.hex;*.msk15draft)"), "*.hex;*.msk15draft", "MSK 15 HEX (*.hex)", "*.hex", tr("MSK 15 draft (*.msk15draft)", "MSK 15 Entwurf (*.msk15draft)"), "*.msk15draft"}
 	}
-	for _, s := range filters {
+	for _, s := range append(filters, "") {
 		filter = append(filter, syscall.StringToUTF16(s)...)
 	}
 	f := ofn{Owner: mainH, Filter: uintptr(unsafe.Pointer(&filter[0])), FilterIndex: 1, File: uintptr(unsafe.Pointer(&buf[0])), MaxFile: uint32(len(buf)), DefaultExt: w(ext), Flags: 0x80000 | 0x8 | 0x4}
@@ -467,7 +502,7 @@ func loadFile() {
 	if loaded && !confirm(tr("Replace current unsaved edits?", "Aktuelle ungespeicherte Änderungen verwerfen?")) {
 		return
 	}
-	p := fileDialog(false, "")
+	p := fileDialog(false, "", "any")
 	if p == "" {
 		return
 	}
@@ -476,11 +511,21 @@ func loadFile() {
 		note("Open failed.", "Öffnen fehlgeschlagen.", e)
 		return
 	}
-	a, e := parseDocument(b)
+	if strings.EqualFold(filepath.Ext(p), ".msk15draft") {
+		d, e := parseDraft(b)
+		if e != nil {
+			note("Invalid draft.", "Ungültiger Entwurf.", e)
+			return
+		}
+		showDraft(d, p)
+		return
+	}
+	a, e := parse(b)
 	if e != nil {
 		note("Invalid MSK 15 file.", "Ungültige MSK-15-Datei.", e)
 		return
 	}
+	draftMode = false
 	source = a
 	originalRaw = append([]byte(nil), b...)
 	sourcePath = p
@@ -491,22 +536,101 @@ func loadFile() {
 	showSlot(0)
 	updatePreview()
 	refreshControls()
-	if a.isDraft() {
-		statusText(tr("Draft loaded - editing only; programming disabled.", "Entwurf geladen - nur Bearbeitung; Programmierung gesperrt."))
-	} else {
-		statusText(tr("Loaded: ", "Geladen: ") + filepath.Base(p) + tr(" | 288/288 checksums OK", " | 288/288 Prüfsummen OK"))
+	updatePortPreview()
+	statusText(tr("Loaded: ", "Geladen: ") + filepath.Base(p) + tr(" | 288/288 checksums OK", " | 288/288 Prüfsummen OK"))
+}
+func showDraft(d Draft, p string) {
+	draftMode = true
+	draft = d
+	source = Image{}
+	originalRaw = nil
+	sourcePath = p
+	loaded = true
+	active = 0
+	set(controls[idLabel], d.Label)
+	drawList()
+	showSlot(0)
+	updatePreview()
+	refreshControls()
+	updatePortPreview()
+	msg(bar, 0x402, 0, 0)
+	statusText(tr("Draft mode: no manufacturer data. Choose a compatible HEX basis before programming.", "Entwurfsmodus: keine Herstellerdaten. Vor Programmierung kompatible HEX-Basis wählen."))
+}
+func newBlank() {
+	if loaded && !confirm(tr("Replace current list with a blank draft?", "Aktuelle Liste durch einen leeren Entwurf ersetzen?")) {
+		return
 	}
+	showDraft(blankDraft(), "")
+}
+func chooseBasis() {
+	if !draftMode {
+		return
+	}
+	if e := applyAll(); e != nil {
+		note("Invalid draft.", "Ungültiger Entwurf.", e)
+		return
+	}
+	p := fileDialog(false, "", "hex")
+	if p == "" {
+		return
+	}
+	raw, e := os.ReadFile(p)
+	if e != nil {
+		note("Open failed.", "Öffnen fehlgeschlagen.", e)
+		return
+	}
+	a, e := parse(raw)
+	if e != nil {
+		note("Invalid HEX.", "Ungültige HEX.", e)
+		return
+	}
+	b, e := mergeDraft(a, draft)
+	if e != nil {
+		note("Basis rejected. Draft unchanged.", "HEX-Basis abgelehnt. Entwurf unverändert.", e)
+		return
+	}
+	if !confirm(tr("Apply draft to the known HEX basis? Empty draft slots retain their basis entries. No device write.", "Entwurf auf bekannte HEX-Basis anwenden? Leere Entwurfsplätze behalten die Einträge der Basis. Keine Geräteübertragung.")) {
+		return
+	}
+	draftMode = false
+	source = b
+	originalRaw = append([]byte(nil), raw...)
+	sourcePath = p
+	set(controls[idLabel], b.label())
+	drawList()
+	showSlot(active)
+	updatePreview()
+	refreshControls()
+	updatePortPreview()
+	statusText(tr("HEX basis applied. Review and save a new HEX before programming.", "HEX-Basis übernommen. Prüfen und vor Programmierung als neue HEX speichern."))
 }
 func saveFile() {
 	if e := applyAll(); e != nil {
 		note("Invalid edits.", "Ungültige Änderungen.", e)
 		return
 	}
-	def := "MSK15_custom.hex"
-	if source.isDraft() {
-		def = "MSK15_custom.msk15draft"
+	if draftMode {
+		p := fileDialog(true, "MSK15_custom.msk15draft", "draft")
+		if p == "" {
+			return
+		}
+		if !strings.EqualFold(filepath.Ext(p), ".msk15draft") {
+			alert(tr("Use .msk15draft for drafts, not .hex.", "Für Entwürfe .msk15draft statt .hex verwenden."))
+			return
+		}
+		raw, e := draft.data()
+		if e == nil {
+			e = os.WriteFile(p, raw, 0600)
+		}
+		if e != nil {
+			note("Save failed.", "Speichern fehlgeschlagen.", e)
+			return
+		}
+		drawList()
+		statusText(tr("Draft saved: ", "Entwurf gespeichert: ") + p)
+		return
 	}
-	p := fileDialog(true, def)
+	p := fileDialog(true, "MSK15_custom.hex", "hex")
 	if p == "" {
 		return
 	}
@@ -514,16 +638,7 @@ func saveFile() {
 		alert(tr("Choose a new file to protect the original.", "Zum Schutz des Originals eine neue Datei wählen."))
 		return
 	}
-	if source.isDraft() && !strings.EqualFold(filepath.Ext(p), ".msk15draft") {
-		alert(tr("Save drafts with .msk15draft extension.", "Entwürfe mit Endung .msk15draft speichern."))
-		return
-	}
-	data, e := source.documentData()
-	if e != nil {
-		note("Save failed.", "Speichern fehlgeschlagen.", e)
-		return
-	}
-	if e := os.WriteFile(p, data, 0644); e != nil {
+	if e := os.WriteFile(p, source.data(), 0644); e != nil {
 		note("Save failed.", "Speichern fehlgeschlagen.", e)
 		return
 	}
@@ -531,8 +646,8 @@ func saveFile() {
 	statusText(tr("Saved: ", "Gespeichert: ") + p)
 }
 func startTransfer() {
-	if source.isDraft() {
-		alert(tr("A compatible hardware HEX is required.", "Eine kompatible Geräte-HEX ist erforderlich."))
+	if draftMode {
+		alert(tr("A draft cannot be programmed. Choose a compatible HEX basis first.", "Ein Entwurf kann nicht programmiert werden. Zuerst kompatible HEX-Basis wählen."))
 		return
 	}
 	if busy {
@@ -604,7 +719,11 @@ func language() {
 	updatePreview()
 	updateSlotPreview()
 	updatePortPreview()
-	statusText(tr("Language: English", "Sprache: Deutsch"))
+	if draftMode {
+		statusText(tr("Draft only – compatible HEX basis required.", "Nur Entwurf – kompatible HEX-Basis erforderlich."))
+	} else {
+		statusText(tr("Language: English", "Sprache: Deutsch"))
+	}
 }
 func rememberSettings() {
 	savedSettings = settings{German: german, Port: get(controls[idPort])}
@@ -639,16 +758,17 @@ func createUI() {
 	boldFont = makeFont("Segoe UI", 14, 700)
 	previewFont = makeFont("Consolas", 16, 400)
 	label("MSK 15 Configuration & Update Tool  |  v"+version+"  |  Developed by Sakuja290", "MSK 15 Configuration & Update Tool  |  v"+version+"  |  Developed by Sakuja290", 16, 12, 930, 26)
-	btn(idLang, "Deutsch / German", "English / Englisch", 800, 42, 154)
-	btn(idOpen, "Open HEX…", "HEX öffnen…", 16, 42, 135)
-	btn(idSave, "Save HEX…", "HEX speichern…", 160, 42, 135)
-	btn(idProfile, "Apply Custom Profile by Sakuja290…", "Custom Profil by Sakuja290 anwenden…", 305, 42, 365)
-	btn(idReleases, "GitHub releases", "GitHub-Releases", 680, 42, 110)
-	btn(idNewDraft, "New blank list", "Neue Blanko-Liste", 505, 110, 165)
+	btn(idLang, "Deutsch / German", "English / Englisch", 824, 42, 130)
+	btn(idOpen, "Open file…", "Datei öffnen…", 16, 42, 130)
+	btn(idBlank, "Blank list", "Blankoliste", 154, 42, 116)
+	btn(idSave, "Save…", "Speichern…", 278, 42, 120)
+	btn(idProfile, "Apply Custom Profile by Sakuja290…", "Custom Profil by Sakuja290 anwenden…", 406, 42, 277)
+	btn(idReleases, "GitHub releases", "GitHub-Releases", 691, 42, 125)
 	label("List label (1–16 ASCII characters)", "Listenname (1–16 ASCII-Zeichen)", 16, 86, 320, 22)
 	edit(idLabel, 16, 112, 290)
 	msg(controls[idLabel], 0xC5, 16, 0)
-	btn(idPreset1, defaultLabel, defaultLabel, 320, 110, 175)
+	btn(idPreset1, defaultLabel, defaultLabel, 320, 110, 240)
+	btn(idBase, "HEX basis…", "HEX-Basis…", 568, 110, 110)
 	preview = control("STATIC", "", 686, 83, 268, 88, 0x1000, 0)
 	charCount = control("STATIC", "", 320, 140, 250, 20, 0, 0)
 	updatePreview()
@@ -690,7 +810,7 @@ func createUI() {
 	msg(bar, 0x406, 0, 288)
 	portPreview = control("STATIC", "", 574, 610, 380, 30, 0, 0)
 	status = control("STATIC", "", 16, 648, 938, 50, 0, 0)
-	statusText(tr("Open a compatible HEX or create a blank draft.", "Kompatible HEX öffnen oder Blanko-Entwurf erstellen."))
+	statusText(tr("Open a HEX file or start with a blank list.", "HEX-Datei öffnen oder mit Blankoliste beginnen."))
 	refreshPorts()
 	updatePortPreview()
 	refreshControls()
@@ -723,22 +843,10 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 		switch id {
 		case idOpen:
 			loadFile()
-		case idNewDraft:
-			if loaded && !confirm(tr("Replace current unsaved edits?", "Aktuelle ungespeicherte Änderungen verwerfen?")) {
-				break
-			}
-			source = newDraft()
-			sourcePath = ""
-			originalRaw = nil
-			loaded = true
-			active = 0
-			set(controls[idLabel], source.label())
-			drawList()
-			showSlot(0)
-			updatePreview()
-			refreshControls()
-			msg(bar, 0x402, 0, 0)
-			statusText(tr("Blank draft - editing only; programming disabled.", "Blanko-Entwurf - nur Bearbeitung; Programmierung gesperrt."))
+		case idBlank:
+			newBlank()
+		case idBase:
+			chooseBasis()
 		case idSave:
 			saveFile()
 		case idLang:
@@ -758,6 +866,9 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 		case idReset:
 			showSlot(active)
 		case idClone:
+			if draftMode {
+				break
+			}
 			t := get(controls[idTemplate])
 			if len(t) < 2 {
 				break
@@ -778,7 +889,13 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 			}
 		case idClear:
 			if confirm(tr("Clear selected slot in local list? No device write.", "Gewählten Platz in lokaler Liste leeren? Keine Geräteübertragung.")) {
-				if e := source.clearSlot(active); e != nil {
+				var e error
+				if draftMode {
+					e = draft.edit(active, TP{})
+				} else {
+					e = source.clearSlot(active)
+				}
+				if e != nil {
 					note("Clear failed.", "Leeren fehlgeschlagen.", e)
 				} else {
 					drawList()
@@ -809,39 +926,62 @@ func wnd(h uintptr, m uint32, wp, lp uintptr) uintptr {
 				updatePortPreview()
 			}
 		case idProfile:
-
+			if draftMode {
+				if e := applyAll(); e != nil {
+					note("Invalid draft.", "Ungültiger Entwurf.", e)
+					break
+				}
+				b, e := draftCatalog(draft)
+				if e != nil {
+					note("Profile failed.", "Profil fehlgeschlagen.", e)
+					break
+				}
+				if b == draft {
+					alert(tr("Custom profile is already current.", "Custom Profil ist bereits aktuell."))
+					break
+				}
+				var changes []string
+				for i := 0; i < 32; i++ {
+					if draft.Slots[i] != b.Slots[i] {
+						changes = append(changes, fmt.Sprintf("%02d: %s %s → %s %s (%s)", i+1, draft.Slots[i].Freq, draft.Slots[i].Band, b.Slots[i].Freq, b.Slots[i].Band, b.Slots[i].Name))
+					}
+				}
+				if confirm(tr("Replace draft slots with Custom Profile? No device write.\r\n", "Entwurfsplätze durch Custom Profil ersetzen? Keine Geräteübertragung.\r\n") + strings.Join(changes, "\r\n")) {
+					draft = b
+					drawList()
+					showSlot(active)
+					statusText(tr("Custom profile loaded in draft; HEX basis required for programming.", "Custom Profil im Entwurf geladen; HEX-Basis zur Programmierung erforderlich."))
+				}
+				break
+			}
 			if e := applyAll(); e != nil {
 				note("Invalid edits.", "Ungültige Änderungen.", e)
 				break
 			}
 			b, e := applyCatalog(source)
 			if e != nil {
-				note("Profile not applied. Open Germany 4C, Astra T2 or a known profile file. Custom edits are protected.", "Profil nicht angewendet. Germany 4C, Astra T2 oder eine bekannte Profildatei öffnen. Eigene Änderungen bleiben geschützt.", nil)
+				note("Profile not applied. Open Germany 4C, Astra T2 or a known RC1 file. Custom edits are protected.", "Profil nicht angewendet. Germany 4C, Astra T2 oder eine bekannte RC1-Datei öffnen. Eigene Änderungen bleiben geschützt.", nil)
 				break
 			}
 			if b == source {
-				statusText(tr("Custom profile is already current. No changes.", "Custom-Profil ist bereits aktuell. Keine Änderungen."))
-				alert(tr("Custom profile is already current. No changes.", "Custom-Profil ist bereits aktuell. Keine Änderungen."))
+				statusText(tr("Custom profile is already current. No changes.", "Custom Profil ist bereits aktuell. Keine Änderungen."))
+				alert(tr("Custom profile is already current. No changes.", "Custom Profil ist bereits aktuell. Keine Änderungen."))
 				break
 			}
 			var changes []string
 			for i := 0; i < 32; i++ {
-				old, new := source.tp(i), b.tp(i)
+				old, new := uiTP(i), b.tp(i)
 				if old != new {
 					changes = append(changes, fmt.Sprintf("%02d: %s %s → %s %s (%s)", i+1, old.Freq, old.Band, new.Freq, new.Band, new.Name))
 				}
 			}
-			if !confirm(tr("Apply custom profile? Changed slots will be replaced; no device write.\r\n", "Custom-Profil übernehmen? Geänderte Plätze werden ersetzt; keine Geräteübertragung.\r\n") + strings.Join(changes, "\r\n")) {
+			if !confirm(tr("Apply Custom Profile by Sakuja290? No device write.\r\n", "Custom Profil by Sakuja290 übernehmen? Keine Geräteübertragung.\r\n") + strings.Join(changes, "\r\n")) {
 				break
 			}
 			source = b
 			drawList()
 			showSlot(active)
-			if source.isDraft() {
-				statusText(tr("Profile applied to draft. Save draft; programming disabled.", "Profil im Entwurf übernommen. Entwurf speichern; Programmierung gesperrt."))
-			} else {
-				statusText(tr("Profile applied. Save as a new HEX; hardware test required.", "Profil übernommen. Als neue HEX speichern; Hardwaretest erforderlich."))
-			}
+			statusText(tr("Profile applied. Save as a new HEX; hardware test required.", "Profil übernommen. Als neue HEX speichern; Hardwaretest erforderlich."))
 		case idTest:
 			testPort()
 		case idInfo:

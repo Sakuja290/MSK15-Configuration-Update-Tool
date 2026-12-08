@@ -1,10 +1,22 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.7
+**Developed by Sakuja290** · Windows native utility · v0.3.0-beta.8
 
 [Deutsch](README.de.md) | [Changelog](CHANGELOG.md) | [Protocol notes](PROTOCOL.md)
 
 Independent, unofficial configuration utility for the legacy Kathrein MSK 15 DVB-S satellite meter. It edits **transponder lists**, not the device firmware. This project is not affiliated with Kathrein.
+
+## Start without a HEX file
+
+1. Select **Blank list** to open 32 empty slots, directly in the application.
+2. **Apply Custom Profile by Sakuja290…** loads the included catalog after confirmation, replacing draft slots.
+3. Edit names, frequencies, bands, symbol rates and FEC with a live preview.
+4. **Save…** stores a `.msk15draft` without manufacturer data. Reopen it with **Open file…**.
+5. **HEX basis…** merges populated draft slots into a recognized Germany 4C, Astra T2 or previous RC1 file. Empty draft slots preserve the basis entries. If a target is empty in the basis, leave that slot empty in the draft, merge, then explicitly initialize it from a known template in HEX mode; a draft cannot be transferred directly.
+
+Drafts are not device HEX files. Programming stays disabled until a compatible basis is selected.
+
+[Illustrated quickstart (beta 6, older button names)](docs/MSK15_Quickstart_EN.docx) · [Downloads](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/releases)
 
 ## Features
 
@@ -17,12 +29,6 @@ Independent, unofficial configuration utility for the legacy Kathrein MSK 15 DVB
 - Automatically save local copies of the input and outgoing HEX before serial transfer, under the Windows user configuration directory (`Sakuja290/MSK15/Backups`). This is **not** a device readback.
 
 - Resizable/maximizable window (maximize button or F11 to toggle maximize/restore), bold primary actions, Unicode LCD-style preview.
-
-## Try the editor without a manufacturer file
-
-Click **New blank list** or open [Blanko.msk15draft](examples/Blanko.msk15draft), then click **Apply Custom Profile by Sakuja290…**. This fills the 29 catalog slots; three remain empty. Edit the parameters and save a `.msk15draft` file. Applying the profile again replaces changed draft slots after confirmation. The draft is an independent JSON document, not a hardware HEX. Programming is disabled and the original loader cannot import it. To program a device, open a supported original HEX and apply the custom profile locally instead. Unknown control bytes must not be invented.
-
-[Illustrated quick start (beta.6 screenshots)](docs/MSK15_Quickstart_EN.docx) · [German guide](docs/MSK15_Quickstart_DE.docx). In beta.7, the former RC1 button is named **Apply Custom Profile by Sakuja290…**.
 
 ## Cable and connection
 
@@ -41,7 +47,7 @@ See [RS-232 cable documentation](CABLE.md) for standard PC pin numbering and the
 
 - The original Germany 3 V, Germany 4C, and hardware-tested Germany 5A T2 HEX files were used locally for byte-exact round-trip tests. They are **not distributed** with this repository.
 - Automated tests cover checksums, address validation, label changes, and simulated serial acknowledgements, including negative ACK, mismatched echo, short reply and short write.
-- On 2026-12-08, beta.4 was tested on Windows 10 21H2 using a physical COM port: 288/288 records acknowledged, normal device restart, custom label, all slots navigable, and reception on all four Astra 19.2°E planes. Beta.6 was also tested on Windows 10 21H2: maximized window, original HEX import, profile application, list label, COM selection and 288/288 acknowledgements. Beta.7 draft mode and renamed controls have automated tests but have not yet been tested on physical Windows hardware. **Public prerelease, not a stable release.**
+- On 2026-12-08, beta.4 was tested on Windows 10 21H2 using a physical COM port: 288/288 records acknowledged, normal device restart, custom label, all slots navigable, and reception on all four Astra 19.2°E planes. Beta.6 was tested on Windows 10 21H2 with profile application and 288/288 acknowledged records. The new beta.8 draft UI still needs practical testing. **Public prerelease, not a stable release.**
 - No firmware update, DVB-S2 support, device memory readback, online transponder service, or arbitrary symbol-rate encoding. UI commands and application messages are bilingual; some Windows/driver diagnostics may appear in the system language.
 - There is no digital code-signing certificate. Windows SmartScreen may warn about the unsigned executable.
 
@@ -68,4 +74,4 @@ The source implements the observed file structure and serial behavior independen
 
 ## Multisatellite catalog
 
-See `transponders.csv` for the December 2026 review: 4 hardware-tested Astra slots, 18 additional database-listed or candidate slots, 7 unverified legacy slots (`-O`), and 3 empty slots. For hardware HEX files, the catalog is only applied to known reference bodies or known previous RC1 outputs. Drafts are handled separately. Reapplying the current profile is a no-op; older RC1 naming variants are migrated to `-O` without changing RF parameters. Unknown custom bodies are protected. The catalog does not guarantee local reception or longevity. The published sources may lag actual changes. The suffix `-O` marks legacy parameters that could not be reliably verified, not necessarily an inactive transponder; satellite names, orbital position and actual band are retained. Apply the profile to a supported original input to generate an updated HEX locally. The device display name is limited to 16 printable ASCII characters; orbital position is part of that name, not a separate hardware field.
+See `transponders.csv` for the December 2026 review: 4 hardware-tested Astra slots, 18 additional database-listed or candidate slots, 7 unverified legacy slots (`-O`), and 3 empty slots. The catalog is only applied to known reference bodies or known previous RC1 outputs. Reapplying the current profile is a no-op; older RC1 naming variants are migrated to `-O` without changing RF parameters. Unknown custom bodies are protected. The catalog does not guarantee local reception or longevity. The published sources may lag actual changes. The suffix `-O` marks legacy parameters that could not be reliably verified, not necessarily an inactive transponder; satellite names, orbital position and actual band are retained. Apply the profile to a supported original input to generate an updated HEX locally. The device display name is limited to 16 printable ASCII characters; orbital position is part of that name, not a separate hardware field.

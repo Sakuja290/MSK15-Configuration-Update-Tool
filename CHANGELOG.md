@@ -1,10 +1,17 @@
 # Changelog / Änderungshistorie
 
+## 0.3.0-beta.8 — 2026-12-08
+
+- Merge an independent draft into a known hardware HEX basis; preserve undocumented bytes. / Unabhängigen Entwurf mit bekannter Geräte-HEX verbinden, unbekannte Bytes erhalten.
+- Open beta.7 draft files; reject raw draft markers at the HEX parser and transfer boundary. / Beta.7-Entwürfe öffnen, interne Rohentwürfe beim HEX-Import und der Übertragung abweisen.
+- No separate blank file required or attached. / Keine separate Blankodatei erforderlich oder beigefügt.
+
 ## 0.3.0-beta.7 — 2026-12-08
 
-- Custom Profile by Sakuja290 naming, blank list and independent `.msk15draft` import/export, guarded against serial programming. / Neuer Profilname, Blanko-Liste und eigenes Entwurfsformat, gegen Geräteprogrammierung gesperrt.
-- Illustrated DE/EN quick starts, cable wiring, beta.6 Windows test results. / Bebilderte DE/EN-Kurzanleitungen, Kabelbelegung, Windows-Test der Beta.6.
-- Existing hardware HEX and serial protocol unchanged. / Geräte-HEX und serielles Protokoll unverändert.
+- Integrated blank list with 32 editable slots, independent draft save/open and a guarded HEX-basis merge. / Integrierte Blankoliste mit 32 editierbaren Plätzen, eigenem Entwurfsformat und geschützter HEX-Basis-Übernahme.
+- Rename the profile command to Custom Profile by Sakuja290. / Neuer Profilbutton: Custom Profil by Sakuja290 anwenden…
+- No manufacturer bytes in drafts; no direct programming of drafts. / Keine Herstellerbytes im Entwurf; keine direkte Programmierung aus dem Entwurf.
+- Beta.6 profile and direct COM transfer tested on Windows 10 21H2; beta.7 UI test pending. / Beta.6 mit Profil und COM-Übertragung getestet; neuer UI-Test offen.
 
 ## 0.3.0-beta.6 — 2026-12-08
 

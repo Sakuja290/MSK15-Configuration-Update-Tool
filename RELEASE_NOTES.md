@@ -1,7 +1,15 @@
-# Public preview / Öffentliche Vorabversion
+# Public preview / Öffentliche Vorabversion 0.3.0-beta.8
 
 ## English
-Beta.7 introduces **Apply Custom Profile by Sakuja290…**, an independent blank list and `.msk15draft` file format for exploring and editing the 32 slots without manufacturer files. The draft is not device-ready: serial programming is blocked; use a compatible original HEX and apply the profile locally for real programming. The profile includes four hardware-tested Astra references, 18 additional listed/candidate references, seven unverified legacy slots (`-O`) and three empty slots. No original Kathrein HEX or loader is distributed. Illustrated English and German quick starts (beta.6 screenshots) and cable documentation are included. Beta.6 was practically tested under Windows 10 21H2 with 288/288 acknowledgements. Beta.7 automated tests and builds are separate; hardware acceptance remains open. Unsigned binaries may trigger SmartScreen. Keep a working original file and recovery method.
+- Start with an integrated blank list; no separate download needed.
+- Apply Custom Profile by Sakuja290, edit the 32 slots and save an independent `.msk15draft`.
+- Select a recognized HEX basis to merge the draft; programming is disabled until then. Empty draft slots preserve base entries. No manufacturer files are bundled.
+- Direct COM upload and profile application were tested on beta.6 with Windows 10 21H2. The new draft UI requires a practical test. Automated tests and builds are required before publication. Other satellite positions remain only partly RF-tested. Unsigned binaries may trigger SmartScreen.
+- Illustrated beta.6 quickstart in English and German; button names have since changed. Cable mapping derived from Cisco documentation and photographed modification, not independently continuity-tested.
 
 ## Deutsch
-Beta.7 ergänzt **Custom Profil by Sakuja290 anwenden…**, eine Blanko-Liste und das eigenständige Format `.msk15draft` für die Bearbeitung aller 32 Plätze ohne Herstellerdateien. Ein Entwurf ist keine Geräte-HEX: Die Programmierung ist gesperrt. Für eine reale Übertragung eine kompatible Original-HEX laden und das Profil lokal anwenden. Vier Astra-Referenzen sind praktisch getestet, 18 weitere gelistet/vorgeschlagen, sieben Altpositionen nicht zuverlässig bestätigt (`-O`), drei Plätze frei. Keine Original-HEX oder SatMeter.exe enthalten. Bebilderte deutsche und englische Kurzanleitungen (Beta.6-Screenshots) sowie Kabeldokumentation sind enthalten. Beta.6 wurde unter Windows 10 21H2 mit 288/288 bestätigten Datensätzen getestet. Beta.7 benötigt noch einen praktischen Abnahmetest. Unsignierte EXEs können SmartScreen-Warnungen auslösen. Funktionierende Originaldatei und Wiederherstellungsmöglichkeit bereithalten.
+- Integrierte Blankoliste ohne separaten Download.
+- Custom Profil by Sakuja290 anwenden, 32 Speicherplätze bearbeiten und als `.msk15draft` speichern.
+- Entwurf auf bekannte HEX-Basis übernehmen; vorher bleibt Programmierung gesperrt. Leere Entwurfsplätze verändern die Basis nicht. Keine Herstellerdateien enthalten.
+- Direkte COM-Übertragung und Profilanwendung mit Beta.6 unter Windows 10 21H2 erprobt. Neuer Entwurfsmodus noch praktisch zu testen. Automatisierte Tests und Builds sind Voraussetzung der Veröffentlichung. Weitere Satellitenpositionen noch nicht vollständig empfangsseitig geprüft. EXE unsigniert; SmartScreen kann warnen.
+- Bebilderte Beta.6-Anleitung Deutsch/Englisch; Buttonnamen haben sich seitdem geändert. Kabelzuordnung aus Cisco-Dokumentation und fotografiertem Umbau abgeleitet, nicht separat durchgemessen.

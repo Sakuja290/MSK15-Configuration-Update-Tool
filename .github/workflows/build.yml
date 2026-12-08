@@ -18,9 +18,6 @@ jobs:
           go-version: '1.23.x'
           cache: false
       - name: Test
-        env:
-          GOARCH: ${{ matrix.arch }}
-          CGO_ENABLED: '0'
         run: go test -v ./...
       - name: Build
         shell: pwsh
@@ -38,7 +35,7 @@ jobs:
           path: dist/*.exe
   publish-prerelease:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.3.0-beta.7:')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.3.0-beta.8:')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -54,10 +51,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          grep -Fx 'const version = "0.3.0-beta.7"' core.go
+          grep -Fx 'const version = "0.3.0-beta.8"' core.go
           test -s release/MSK15-amd64.exe
           test -s release/MSK15-386.exe
           cp README.md README.de.md CABLE.md CHANGELOG.md PROTOCOL.md LICENSE release/
-          cp docs/MSK15_Quickstart_DE.docx docs/MSK15_Quickstart_EN.docx examples/Blanko.msk15draft release/
-          (cd release && sha256sum MSK15-amd64.exe MSK15-386.exe Blanko.msk15draft MSK15_Quickstart_DE.docx MSK15_Quickstart_EN.docx > SHA256SUMS.txt)
-          gh release create v0.3.0-beta.7 --target "$GITHUB_SHA" --prerelease --title 'MSK 15 Configuration & Update Tool v0.3.0-beta.7' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md release/Blanko.msk15draft release/MSK15_Quickstart_DE.docx release/MSK15_Quickstart_EN.docx
+          (cd release && sha256sum MSK15-amd64.exe MSK15-386.exe > SHA256SUMS.txt)
+          gh release create v0.3.0-beta.8 --target "$GITHUB_SHA" --prerelease --title 'MSK 15 Configuration & Update Tool v0.3.0-beta.8' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md docs/MSK15_Quickstart_DE.docx docs/MSK15_Quickstart_EN.docx
