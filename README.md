@@ -6,6 +6,9 @@
 
 Independent, unofficial configuration utility for the legacy Kathrein MSK 15 DVB-S satellite meter. It edits **transponder lists**, not the device firmware. This project is not affiliated with Kathrein.
 
+> [!WARNING]
+> **Use at your own risk.** The software is provided free of charge, as is, without warranties or guarantees to the extent permitted by law. Use, especially programming the meter and building or modifying programming cables, is at your own risk. Sakuja290 and contributors disclaim liability for direct and indirect damages, including device damage, data loss, incorrect configurations, loss of reception and consequential damages, to the extent permitted by law. Liability for intentional misconduct, gross negligence, culpably caused death or personal injury, and any other mandatory statutory liability remains unaffected. Before programming, users are responsible for checking hardware and cable compatibility, configuration and a suitable recovery method. Successful recovery or error-free operation is not guaranteed. See [Disclaimer](DISCLAIMER.md).
+
 ## Start without a HEX file
 
 1. Select **Blank list** to open 32 empty slots, directly in the application.
