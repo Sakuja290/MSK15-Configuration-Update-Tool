@@ -59,13 +59,18 @@ jobs:
       - name: Install macOS Python and Tk
         if: runner.os == 'macOS'
         run: |
-          brew install python@3.12 python-tk@3.12
+          # Hosted Intel runners may already contain python.org symlinks.
+          # Resolve only the Python formula's link conflict on the ephemeral runner.
+          brew install python@3.12 || { brew list --versions python@3.12 && brew link --overwrite python@3.12; }
+          brew install python-tk@3.12
+          PY="$(brew --prefix python@3.12)/bin/python3.12"
+          "$PY" -c 'import tkinter; print(tkinter.TkVersion)'
           echo "$(brew --prefix python@3.12)/bin" >> "$GITHUB_PATH"
       - name: Prepare packaging environment and test core
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$RUNNER_OS" = macOS ]; then python3.12 -m venv .venv; else python3 -m venv .venv; fi
+          if [ "$RUNNER_OS" = macOS ]; then "$(brew --prefix python@3.12)/bin/python3.12" -m venv .venv; else python3 -m venv .venv; fi
           source .venv/bin/activate
           python -c 'import tkinter; print(tkinter.TkVersion)'
           python -m pip install 'pyinstaller==6.16.0'
