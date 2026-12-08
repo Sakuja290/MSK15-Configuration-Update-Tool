@@ -15,3 +15,7 @@
 - Linux-Oberfläche sowie simulierte Übertragung, falsche Bestätigung und Timeout lokal getestet. Physische Geräteprogrammierung unter Linux/macOS noch offen. Der Windows-Gerätetest betrifft frühere Versionen mit demselben Protokoll.
 - macOS-App nicht mit Developer ID signiert/notarisiert, Windows-EXEs weiterhin unsigniert. Linux benötigt kompatible Systembibliotheken.
 - Installation und Anschluss siehe DESKTOP.md. Die bebilderte Windows-Anleitung bleibt für Windows gültig.
+
+## Community testing / Community-Tests
+
+Physical Linux/macOS programming is not yet confirmed. Please report successful and failed tests with the [hardware compatibility template](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=hardware_test.md). / Praktische Linux-/macOS-Gerätetests sind noch nicht bestätigt. Bitte erfolgreiche und fehlgeschlagene Tests mit der verlinkten Vorlage melden.
