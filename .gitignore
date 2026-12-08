@@ -8,3 +8,10 @@
 *.zip
 /dist/
 /fixtures/
+
+/desktop/msk15-core
+__pycache__/
+/.venv/
+/build/
+/release/
+*.spec

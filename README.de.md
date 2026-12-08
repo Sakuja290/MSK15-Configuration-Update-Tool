@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Native Windows-Anwendung · v1.1.0
+**Developed by Sakuja290** · Windows / Linux / macOS · v1.2.0
 
 [English](README.md) | [Änderungshistorie](CHANGELOG.md) | [Protokoll](PROTOCOL.md)
 
@@ -16,7 +16,7 @@ Inoffizielles, eigenständiges Konfigurationsprogramm für das Kathrein MSK 15. 
 
 **HEX-Basis…** ist optional: belegte Entwurfsplätze auf eine bekannte Altdatei übernehmen und deren unbekannte Bytes erhalten. Generierte HEX-Dateien werden nur bei bytegenauer Regenerierbarkeit im flexiblen Editor geöffnet; sonst bleiben die vorhandenen Bytes erhalten.
 
-[Bebilderte Anleitung (v1.1.0)](docs/MSK15_Quickstart_DE.docx) · [Downloads](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/releases)
+[Bebilderte Windows-Anleitung (v1.1.0)](docs/MSK15_Quickstart_DE.docx) · [Downloads](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/releases)
 
 ## Funktionen
 
@@ -69,3 +69,7 @@ Eigenständige Implementierung des beobachteten Dateiformats und seriellen Verha
 ## Satellitenkatalog
 
 `transponders.csv` enthält die Prüfung vom Dezember 2026: 4 praktisch getestete Astra-Plätze, 18 weitere gelistete bzw. vorgeschlagene Plätze, 7 ungeprüfte Altpositionen (`-O`) und 3 freie Plätze. Das Profil ist direkt auf generierte Listen sowie bekannte Referenzdateien und frühere RC1-Ausgaben anwendbar. Erneutes Anwenden ist ohne Änderungen möglich; frühere RC1-Namensvarianten werden ohne Änderung der Empfangsparameter auf `-O` umgestellt. Unbekannte individuelle Änderungen bleiben geschützt. `-O` kennzeichnet nicht zuverlässig bestätigte Altparameter, nicht zwingend abgeschaltete Transponder. Satellitenname, Orbitalposition und tatsächliche Empfangsebene bleiben erhalten. Das Profil erzeugt auch ohne Ausgangsdatei lokal die aktualisierte HEX. Datenbankeinträge können veraltet sein; örtlicher Empfang und langfristige Verfügbarkeit sind nicht garantiert. Die Orbitalposition ist Teil des maximal 16 ASCII-Zeichen langen Anzeigenamens, kein separat bestätigtes Gerätefeld.
+
+## Linux und macOS
+
+Version 1.2.0 ergänzt eine eigenständige Desktop-Oberfläche mit Tk und demselben Go-HEX-Kern. Linux x64/ARM64 und macOS Intel/Apple Silicon sind als Zielplattformen eingerichtet. Die Linux-Oberfläche und die serielle Kommunikation über Pseudoterminals wurden lokal getestet; echte Geräteübertragung unter Linux/macOS steht noch aus. Die macOS-App ist nicht notarisiert. Siehe [Installation und serielle Schnittstellen](docs/DESKTOP.md). Die bebilderte Windows-Anleitung zeigt weiterhin den erprobten Windows-Ablauf.

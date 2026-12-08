@@ -1,4 +1,4 @@
-name: Test and build Windows executables
+name: Test and build desktop applications
 on:
   push:
   pull_request:
@@ -33,9 +33,70 @@ jobs:
         with:
           name: MSK15-Windows-${{ matrix.arch }}
           path: dist/*.exe
+  unix-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: linux-amd64
+          - runner: ubuntu-22.04-arm
+            target: linux-arm64
+          - runner: macos-15-intel
+            target: macos-amd64
+          - runner: macos-15
+            target: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk python3-venv xvfb xauth
+      - name: Install macOS Python and Tk
+        if: runner.os == 'macOS'
+        run: |
+          brew install python@3.12 python-tk@3.12
+          echo "$(brew --prefix python@3.12)/bin" >> "$GITHUB_PATH"
+      - name: Prepare packaging environment and test core
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = macOS ]; then python3.12 -m venv .venv; else python3 -m venv .venv; fi
+          source .venv/bin/activate
+          python -c 'import tkinter; print(tkinter.TkVersion)'
+          python -m pip install 'pyinstaller==6.16.0'
+          go test -v ./...
+          CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o desktop/msk15-core .
+          cd desktop
+          python -m unittest -v test_desktop
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a python smoke_gui.py; fi
+      - name: Package native desktop application
+        shell: bash
+        run: |
+          set -euo pipefail
+          source .venv/bin/activate
+          mkdir -p release
+          if [ "$RUNNER_OS" = macOS ]; then
+            python -m PyInstaller --noconfirm --clean --onedir --windowed --name 'MSK15' --osx-bundle-identifier org.sakuja290.msk15 --add-binary 'desktop/msk15-core:.' desktop/app.py
+            dist/MSK15.app/Contents/MacOS/MSK15 --self-test
+            codesign --verify --deep --strict dist/MSK15.app
+            ditto -c -k --sequesterRsrc --keepParent dist/MSK15.app "release/MSK15-${{ matrix.target }}.zip"
+          else
+            python -m PyInstaller --noconfirm --clean --onedir --name MSK15 --add-binary 'desktop/msk15-core:.' desktop/app.py
+            dist/MSK15/MSK15 --self-test
+            tar -C dist -czf "release/MSK15-${{ matrix.target }}.tar.gz" MSK15
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSK15-Unix-${{ matrix.target }}
+          path: release/*
   publish-release:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v1.1.0:')
+    needs: [build, unix-build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v1.2.0:')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -43,7 +104,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: MSK15-Windows-*
+          pattern: MSK15-*
           path: release
           merge-multiple: true
       - name: Checksums and release
@@ -51,10 +112,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          grep -Fx 'const version = "1.1.0"' core.go
+          grep -Fx 'const version = "1.2.0"' core.go
           test -s release/MSK15-amd64.exe
           test -s release/MSK15-386.exe
+          test -s release/MSK15-linux-amd64.tar.gz
+          test -s release/MSK15-linux-arm64.tar.gz
+          test -s release/MSK15-macos-amd64.zip
+          test -s release/MSK15-macos-arm64.zip
+          cp docs/DESKTOP.md release/
           cp README.md README.de.md CABLE.md CHANGELOG.md PROTOCOL.md LICENSE release/
           cp docs/MSK15_Quickstart_DE.docx docs/MSK15_Quickstart_EN.docx release/
-          (cd release && sha256sum MSK15-amd64.exe MSK15-386.exe MSK15_Quickstart_DE.docx MSK15_Quickstart_EN.docx > SHA256SUMS.txt)
-          gh release create v1.1.0 --target "$GITHUB_SHA" --latest --title 'MSK 15 Configuration & Update Tool v1.1.0' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md release/MSK15_Quickstart_DE.docx release/MSK15_Quickstart_EN.docx
+          (cd release && sha256sum MSK15-*.exe MSK15-*.tar.gz MSK15-*.zip MSK15_Quickstart_DE.docx MSK15_Quickstart_EN.docx > SHA256SUMS.txt)
+          gh release create v1.2.0 --target "$GITHUB_SHA" --latest --title 'MSK 15 Configuration & Update Tool v1.2.0' --notes-file RELEASE_NOTES.md release/MSK15-amd64.exe release/MSK15-386.exe release/MSK15-*.tar.gz release/MSK15-*.zip release/DESKTOP.md release/SHA256SUMS.txt release/CABLE.md release/README.md release/README.de.md release/MSK15_Quickstart_DE.docx release/MSK15_Quickstart_EN.docx

@@ -1,13 +1,17 @@
-# Version 1.1.0 — Standalone HEX generator
+# Version 1.2.0 — Cross-platform desktop edition
 
 ## English
-- Create a blank list, apply the Custom Profile by Sakuja290, edit any of the 32 slots and save a real HEX or program directly. No external HEX basis or registration required.
-- Existing HEX and .msk15draft imports retained; optional HEX basis merge preserved. Empty lists cannot be programmed.
-- Regression-tested against the exact generated profile successfully programmed and reception-tested on a physical MSK 15 by the developer. New integrated Windows workflow and custom slot combinations still need practical validation. Other satellite positions not fully RF-tested.
-- Updated illustrated DE/EN guides; screenshots include previous verified UI versions, identified in captions. Unsigned binaries may trigger SmartScreen. No original manufacturer files bundled.
+- Windows x86/x64, Linux x64/ARM64, macOS Intel/Apple Silicon.
+- Linux and macOS use a Tk desktop frontend and the existing Go HEX engine, without a browser or external manufacturer HEX.
+- 32 slots, live preview, German/English, profile, HEX export, serial port selection, local safety copies and diagnostics.
+- Linux GUI smoke test and simulated serial transfer, bad ACK and timeout tests passed locally. Physical serial programming on Linux and macOS remains unverified. Windows hardware testing applies to earlier versions with the same protocol.
+- macOS bundles are not Developer ID signed/notarized; Windows binaries remain unsigned. Linux packages depend on compatible system libraries.
+- See DESKTOP.md for installation and connection instructions. Existing Windows illustrated guides remain applicable to the Windows workflow.
 
 ## Deutsch
-- Blankoliste erstellen, Custom Profil by Sakuja290 anwenden, 32 Plätze bearbeiten und echte HEX speichern oder direkt programmieren. Keine externe HEX-Basis oder Registrierung erforderlich.
-- Import bestehender HEX und .msk15draft weiterhin möglich; HEX-Basis optional. Komplett leere Listen sind nicht programmierbar.
-- Bytegenauer Regressionstest gegen die eigenständig erzeugte, vom Entwickler am MSK 15 erfolgreich programmierte und empfangsseitig geprüfte Profildatei. Neue integrierte Windows-Oberfläche und eigene Transponderkombinationen noch praktisch abzunehmen; weitere Satellitenpositionen nicht vollständig geprüft.
-- Aktualisierte bebilderte Anleitung DE/EN; ältere erprobte Screenshots sind gekennzeichnet. EXE unsigniert. Keine Originaldateien des Herstellers enthalten.
+- Windows x86/x64, Linux x64/ARM64, macOS Intel/Apple Silicon.
+- Linux und macOS mit Tk-Desktop-Oberfläche und bestehendem Go-HEX-Kern, ohne Browser oder externe Hersteller-HEX.
+- 32 Plätze, Live-Vorschau, Deutsch/Englisch, Custom Profil, HEX-Export, Portauswahl, Sicherung und Diagnose.
+- Linux-Oberfläche sowie simulierte Übertragung, falsche Bestätigung und Timeout lokal getestet. Physische Geräteprogrammierung unter Linux/macOS noch offen. Der Windows-Gerätetest betrifft frühere Versionen mit demselben Protokoll.
+- macOS-App nicht mit Developer ID signiert/notarisiert, Windows-EXEs weiterhin unsigniert. Linux benötigt kompatible Systembibliotheken.
+- Installation und Anschluss siehe DESKTOP.md. Die bebilderte Windows-Anleitung bleibt für Windows gültig.

@@ -1,5 +1,11 @@
 # Changelog / Änderungshistorie
 
+## 1.2.0 — 2026-12-09
+
+- Linux and macOS graphical desktop ports with shared HEX engine, offline generator, bilingual editor and POSIX serial transfer. / Linux- und macOS-Oberflächen mit gemeinsamem HEX-Kern, Offline-Generator, zweisprachigem Editor und POSIX-Übertragung.
+- Linux GUI smoke test and simulated serial ACK, rejection and timeout tests. / Linux-GUI-Kurztest und simulierte serielle Bestätigung, Ablehnung und Timeout. Physical Unix hardware testing pending. / Gerätetests unter Unix noch offen.
+- Windows workflow unchanged except version number. / Windows-Ablauf bis auf Versionsnummer unverändert.
+
 ## 1.1.0 — 2026-12-08
 
 - Integrated standalone HEX generator: no external basis required. / Integrierter HEX-Generator ohne externe Basis.

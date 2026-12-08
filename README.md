@@ -1,6 +1,6 @@
 # MSK 15 Configuration & Update Tool
 
-**Developed by Sakuja290** · Windows native utility · v1.1.0
+**Developed by Sakuja290** · Windows / Linux / macOS · v1.2.0
 
 [Deutsch](README.de.md) | [Changelog](CHANGELOG.md) | [Protocol notes](PROTOCOL.md)
 
@@ -16,7 +16,7 @@ Independent, unofficial configuration utility for the legacy Kathrein MSK 15 DVB
 
 **HEX basis…** is optional: merge populated editor slots into a recognized legacy file while retaining its unknown bytes. Generated files reopen in the flexible editor only if regeneration is byte-identical; other compatible HEX files retain their original bytes.
 
-[Illustrated quickstart (v1.1.0)](docs/MSK15_Quickstart_EN.docx) · [Downloads](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/releases)
+[Illustrated Windows quickstart (v1.1.0)](docs/MSK15_Quickstart_EN.docx) · [Downloads](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/releases)
 
 ## Features
 
@@ -51,7 +51,7 @@ See [RS-232 cable documentation](CABLE.md) for standard PC pin numbering and the
 - No firmware update, DVB-S2 support, device memory readback, online transponder service, or arbitrary symbol-rate encoding. UI commands and application messages are bilingual; some Windows/driver diagnostics may appear in the system language.
 - There is no digital code-signing certificate. Windows SmartScreen may warn about the unsigned executable.
 
-## Build and test
+## Build and test (Windows)
 
 Requires Go 1.23 or newer. No third-party Go libraries.
 
@@ -75,3 +75,7 @@ The source implements the observed file structure and serial behavior independen
 ## Multisatellite catalog
 
 See `transponders.csv` for the December 2026 review: 4 hardware-tested Astra slots, 18 additional database-listed or candidate slots, 7 unverified legacy slots (`-O`), and 3 empty slots. The catalog can be applied directly to a generated list or to known reference bodies and previous RC1 outputs. Reapplying the current profile is a no-op; older RC1 naming variants are migrated to `-O` without changing RF parameters. Unknown custom bodies are protected. The catalog does not guarantee local reception or longevity. The published sources may lag actual changes. The suffix `-O` marks legacy parameters that could not be reliably verified, not necessarily an inactive transponder; satellite names, orbital position and actual band are retained. Generate the profile locally without an original input, or update a supported original input. The device display name is limited to 16 printable ASCII characters; orbital position is part of that name, not a separate hardware field.
+
+## Linux and macOS
+
+Version 1.2.0 adds a standalone Tk desktop frontend with the same Go HEX core. Linux x64/ARM64 and macOS Intel/Apple Silicon are build targets. Linux GUI and pseudoterminal serial tests passed locally; physical MSK 15 transfers on Linux/macOS remain unverified. The macOS application is not notarized. See [installation and serial ports](docs/DESKTOP.md). The illustrated Windows guides still cover the tested Windows workflow.
