@@ -73,3 +73,7 @@ Eigenständige Implementierung des beobachteten Dateiformats und seriellen Verha
 ## Linux und macOS
 
 Version 1.2.0 ergänzt eine eigenständige Desktop-Oberfläche mit Tk und demselben Go-HEX-Kern. Linux x64/ARM64 und macOS Intel/Apple Silicon sind als Zielplattformen eingerichtet. Die Linux-Oberfläche und die serielle Kommunikation über Pseudoterminals wurden lokal getestet; echte Geräteübertragung unter Linux/macOS steht noch aus. Die macOS-App ist nicht notarisiert. Siehe [Installation und serielle Schnittstellen](docs/DESKTOP.md). Die bebilderte Windows-Anleitung zeigt weiterhin den erprobten Windows-Ablauf.
+
+## Hardwaretests durch die Community
+
+Windows wurde an einem echten MSK 15 erprobt. Für Linux und macOS sind praktische Gerätetests durch die Community willkommen; die physische Übertragung auf diesen Plattformen ist noch nicht bestätigt. Bitte erfolgreiche Tests ebenso wie Fehler über den [Hardware-Testbericht](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=hardware_test.md) oder [Fehlerbericht](https://github.com/Sakuja290/MSK15-Configuration-Update-Tool/issues/new?template=bug_report.md) melden. Betriebssystem, Architektur, Adapter-Chipsatz, Port, bestätigte Datensätze, Neustart und Empfang angeben. Persönliche Daten aus Protokollen und Bildern entfernen. Vor der Programmierung eine bekannte Wiederherstellungsmöglichkeit bereithalten.
